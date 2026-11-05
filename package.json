@@ -4,23 +4,19 @@
   "description": "PrepAI - AI-Powered Unified Multi-Stream Examination & Career Simulator",
   "main": "backend/index.js",
   "scripts": {
-    "build": "npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend",
-    "start": "node backend/index.js",
-    "dev:backend": "npm run dev --prefix backend",
-    "dev:frontend": "npm run dev --prefix frontend",
-    "dev": "node backend/index.js",
-    "seed": "npm run seed --prefix backend"
+    "build": "npm --prefix backend install && npm --prefix frontend install --include=dev && npm --prefix frontend run build",
+    "start": "cd backend && node index.js",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev"
   },
-  "keywords": [
-    "prepai",
-    "interview-simulator",
-    "cbt-mock-test",
-    "ai-tutor",
-    "coding-lab",
-    "render-ready"
-  ],
-  "author": "PrepAI Team",
-  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "socket.io": "^4.8.3"
+  },
   "engines": {
     "node": ">=18.0.0"
   }

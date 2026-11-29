@@ -12,9 +12,13 @@ import {
   FileText,
   Calendar,
   BarChart3,
-  Layers
+  Layers,
+  Sparkles,
+  Zap,
+  Clock
 } from 'lucide-react';
 import { AuthContext } from '../../context/auth-context';
+import { useSubscription } from '../../context/SubscriptionContext';
 import FloatingFrap from '../../components/FloatingFrap';
 import OrbitalPortrait from '../../components/aceternity/OrbitalPortrait';
 import AnimatedCounter from '../../components/aceternity/AnimatedCounter';
@@ -36,6 +40,7 @@ const Metric = ({ label, children }) => (
 
 const LearnerDashboard = () => {
   const { user, updateProfile } = useContext(AuthContext);
+  const { currentPlan, dailyUsage, openUpgradeModal } = useSubscription();
   const navigate = useNavigate();
 
   const [activeCategory, setActiveCategory] = useState(user?.targetCategory || 'entrance');
@@ -206,6 +211,64 @@ const LearnerDashboard = () => {
                 <Metric label="Mocks">
                   <AnimatedCounter value={14} />
                 </Metric>
+              </div>
+            </div>
+
+            {/* Daily Membership & Quota Bar */}
+            <div className="mt-8 rounded-2xl border border-[var(--mc-hairline)] bg-[var(--mc-surface)] p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-lg">
+              <div className="space-y-1.5 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                    PrepAI Membership Status
+                  </span>
+                  <span className="rounded bg-[#ff6161]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#ff6161] uppercase tracking-wider">
+                    {currentPlan.name}
+                  </span>
+                </div>
+                <div className="text-base font-bold text-white flex items-center gap-2">
+                  <span>Daily Mock Test Allowance:</span>
+                  <span className={dailyUsage.isLimitReached ? 'text-amber-400 font-mono' : 'text-emerald-400 font-mono'}>
+                    {dailyUsage.mockTestsUsed} out of {dailyUsage.dailyMockTestLimit} used
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--mc-mute)] flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-zinc-500" />
+                  <span>Resets daily at 12:00 AM midnight ({dailyUsage.timezone || 'Asia/Kolkata'})</span>
+                </p>
+              </div>
+
+              {/* Progress and Upgrade Button */}
+              <div className="w-full md:w-72 space-y-2">
+                <div className="flex justify-between text-[11px] text-[var(--mc-mute)] font-mono">
+                  <span>Quota Consumed</span>
+                  <span>{Math.round(((dailyUsage.mockTestsUsed || 0) / (dailyUsage.dailyMockTestLimit || 3)) * 100)}%</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-[#1c1d1f] overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-300 ${
+                      dailyUsage.isLimitReached ? 'bg-amber-500' : 'bg-emerald-500'
+                    }`}
+                    style={{ width: `${Math.min(100, ((dailyUsage.mockTestsUsed || 0) / (dailyUsage.dailyMockTestLimit || 3)) * 100)}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    onClick={() => navigate('/pricing')}
+                    className="text-xs font-semibold text-[#57c1ff] hover:underline flex items-center gap-1"
+                  >
+                    <span>View Pricing Plans</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                  {currentPlan.id === 'free' && (
+                    <button
+                      onClick={() => openUpgradeModal({ reason: 'daily_limit' })}
+                      className="rounded-lg bg-[#ff6161] hover:bg-[#ff7575] text-white text-[11px] font-bold px-3 py-1 flex items-center gap-1 transition"
+                    >
+                      <Zap className="h-3 w-3" />
+                      <span>Upgrade Plan</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </section>

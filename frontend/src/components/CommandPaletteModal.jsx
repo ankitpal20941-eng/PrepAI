@@ -181,6 +181,16 @@ const CommandPaletteModal = ({ isOpen, onClose }) => {
       portals: ['learner'],
       keywords: ['profile', 'settings', 'account', 'target exam', 'exam date']
     },
+    {
+      id: 'pricing',
+      title: 'Upgrade Membership & Subscription Plans',
+      category: 'Learner',
+      icon: Sparkles,
+      path: '/pricing',
+      keycap: 'U',
+      portals: ['learner'],
+      keywords: ['pricing', 'plans', 'upgrade', 'subscription', 'free', 'starter', 'pro', 'annual', 'payment', 'membership', 'daily limits']
+    },
 
     // Content Studio Commands (Visible ONLY in Content portal)
     {
@@ -250,6 +260,17 @@ const CommandPaletteModal = ({ isOpen, onClose }) => {
       portal: 'admin',
       portals: ['admin'],
       keywords: ['users', 'roles', 'iam', 'permissions', 'admin users']
+    },
+    {
+      id: 'admin_plans',
+      title: 'Admin subscription pricing & daily limits',
+      category: 'Admin Console',
+      icon: Sparkles,
+      path: isPortalAuthenticated('admin') ? '/admin/plans' : '/admin/login',
+      keycap: 'P',
+      portal: 'admin',
+      portals: ['admin'],
+      keywords: ['admin pricing', 'pricing plans', 'subscription management', 'limits', 'revenue']
     },
     {
       id: 'admin_audit',

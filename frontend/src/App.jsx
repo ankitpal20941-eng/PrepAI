@@ -2,8 +2,13 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
-// Common Components
+// Context Providers
+import { SubscriptionProvider } from './context/SubscriptionContext';
+
+// Common Components & Modals
 import Navbar from './components/Navbar';
+import UpgradeModal from './components/UpgradeModal';
+import CheckoutModal from './components/CheckoutModal';
 import { LearnerRoute, ContentRoute, AdminRoute } from './components/PortalProtectedRoute';
 
 // Independent Portal Login Pages
@@ -20,6 +25,7 @@ import AiInterviewRoom from './pages/learner/AiInterviewRoom';
 import CodingLab from './pages/learner/CodingLab';
 import ResumeAnalyzer from './pages/learner/ResumeAnalyzer';
 import StudyPlanner from './pages/learner/StudyPlanner';
+import Pricing from './pages/learner/Pricing';
 
 // Content / Reviewer Portal Pages
 import ContentQuestionBank from './pages/content/ContentQuestionBank';
@@ -32,6 +38,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminAiConfig from './pages/admin/AdminAiConfig';
 import AdminAuditLogs from './pages/admin/AdminAuditLogs';
+import AdminSubscriptionManagement from './pages/admin/AdminSubscriptionManagement';
 
 // Legacy & Supportive Pages
 import History from './pages/History';
@@ -43,68 +50,74 @@ import VideoInterview from './pages/VideoInterview';
 function App() {
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <div className="relative flex min-h-screen flex-col bg-[var(--mc-canvas)] text-[var(--mc-ink)] antialiased">
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            style: {
-              borderRadius: '20px',
-              border: '1px solid var(--mc-hairline)',
-              background: 'var(--mc-surface)',
-              color: 'var(--mc-ink)',
-              fontSize: '13px',
-              fontWeight: 500,
-              boxShadow: 'var(--mc-shadow-lg)',
-              padding: '12px 18px',
-            },
-          }}
-        />
+      <SubscriptionProvider>
+        <div className="relative flex min-h-screen flex-col bg-[var(--mc-canvas)] text-[var(--mc-ink)] antialiased">
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              style: {
+                borderRadius: '20px',
+                border: '1px solid var(--mc-hairline)',
+                background: 'var(--mc-surface)',
+                color: 'var(--mc-ink)',
+                fontSize: '13px',
+                fontWeight: 500,
+                boxShadow: 'var(--mc-shadow-lg)',
+                padding: '12px 18px',
+              },
+            }}
+          />
 
-        <Navbar />
+          <Navbar />
+          <UpgradeModal />
+          <CheckoutModal />
 
-        <main className="flex-1">
-          <Routes>
-            {/* Independent Portal Dedicated Login Routes */}
-            <Route path="/login" element={<Login />} />
-            <Route path="/content/login" element={<ContentLogin />} />
-            <Route path="/admin/login" element={<AdminLogin />} />
+          <main className="flex-1">
+            <Routes>
+              {/* Independent Portal Dedicated Login Routes */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/content/login" element={<ContentLogin />} />
+              <Route path="/admin/login" element={<AdminLogin />} />
 
-            {/* Protected Learner Portal Routes */}
-            <Route path="/" element={<LearnerRoute><LearnerDashboard /></LearnerRoute>} />
-            <Route path="/dashboard" element={<LearnerRoute><LearnerDashboard /></LearnerRoute>} />
-            <Route path="/exams" element={<LearnerRoute><ExamHub /></LearnerRoute>} />
-            <Route path="/mock-tests" element={<LearnerRoute><CbtMockTest /></LearnerRoute>} />
-            <Route path="/ai-tutor" element={<LearnerRoute><AiTutor /></LearnerRoute>} />
-            <Route path="/ai-interview" element={<LearnerRoute><AiInterviewRoom /></LearnerRoute>} />
-            <Route path="/coding-lab" element={<LearnerRoute><CodingLab /></LearnerRoute>} />
-            <Route path="/resume-analyzer" element={<LearnerRoute><ResumeAnalyzer /></LearnerRoute>} />
-            <Route path="/planner" element={<LearnerRoute><StudyPlanner /></LearnerRoute>} />
+              {/* Protected Learner Portal Routes */}
+              <Route path="/" element={<LearnerRoute><LearnerDashboard /></LearnerRoute>} />
+              <Route path="/dashboard" element={<LearnerRoute><LearnerDashboard /></LearnerRoute>} />
+              <Route path="/exams" element={<LearnerRoute><ExamHub /></LearnerRoute>} />
+              <Route path="/mock-tests" element={<LearnerRoute><CbtMockTest /></LearnerRoute>} />
+              <Route path="/ai-tutor" element={<LearnerRoute><AiTutor /></LearnerRoute>} />
+              <Route path="/ai-interview" element={<LearnerRoute><AiInterviewRoom /></LearnerRoute>} />
+              <Route path="/coding-lab" element={<LearnerRoute><CodingLab /></LearnerRoute>} />
+              <Route path="/resume-analyzer" element={<LearnerRoute><ResumeAnalyzer /></LearnerRoute>} />
+              <Route path="/planner" element={<LearnerRoute><StudyPlanner /></LearnerRoute>} />
+              <Route path="/pricing" element={<LearnerRoute><Pricing /></LearnerRoute>} />
 
-            {/* Protected Content Studio & Reviewer Portal Routes */}
-            <Route path="/content" element={<ContentRoute><ContentQuestionBank /></ContentRoute>} />
-            <Route path="/content/questions" element={<ContentRoute><ContentQuestionBank /></ContentRoute>} />
-            <Route path="/content/exams" element={<ContentRoute><ContentExamCatalogue /></ContentRoute>} />
-            <Route path="/content/test-builder" element={<ContentRoute><ContentTestBuilder /></ContentRoute>} />
-            <Route path="/content/review" element={<ContentRoute><ContentReviewQueue /></ContentRoute>} />
+              {/* Protected Content Studio & Reviewer Portal Routes */}
+              <Route path="/content" element={<ContentRoute><ContentQuestionBank /></ContentRoute>} />
+              <Route path="/content/questions" element={<ContentRoute><ContentQuestionBank /></ContentRoute>} />
+              <Route path="/content/exams" element={<ContentRoute><ContentExamCatalogue /></ContentRoute>} />
+              <Route path="/content/test-builder" element={<ContentRoute><ContentTestBuilder /></ContentRoute>} />
+              <Route path="/content/review" element={<ContentRoute><ContentReviewQueue /></ContentRoute>} />
 
-            {/* Protected Administrative Console Portal Routes */}
-            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-            <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
-            <Route path="/admin/ai-config" element={<AdminRoute><AdminAiConfig /></AdminRoute>} />
-            <Route path="/admin/audit" element={<AdminRoute><AdminAuditLogs /></AdminRoute>} />
+              {/* Protected Administrative Console Portal Routes */}
+              <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+              <Route path="/admin/users" element={<AdminRoute><AdminUsers /></AdminRoute>} />
+              <Route path="/admin/plans" element={<AdminRoute><AdminSubscriptionManagement /></AdminRoute>} />
+              <Route path="/admin/ai-config" element={<AdminRoute><AdminAiConfig /></AdminRoute>} />
+              <Route path="/admin/audit" element={<AdminRoute><AdminAuditLogs /></AdminRoute>} />
 
-            {/* Legacy Supportive Routes */}
-            <Route path="/history" element={<LearnerRoute><History /></LearnerRoute>} />
-            <Route path="/profile" element={<LearnerRoute><Profile /></LearnerRoute>} />
-            <Route path="/leaderboard" element={<LearnerRoute><Leaderboard /></LearnerRoute>} />
-            <Route path="/bookmarks" element={<LearnerRoute><Bookmarks /></LearnerRoute>} />
-            <Route path="/video-practice/:roomId" element={<LearnerRoute><VideoInterview /></LearnerRoute>} />
+              {/* Legacy Supportive Routes */}
+              <Route path="/history" element={<LearnerRoute><History /></LearnerRoute>} />
+              <Route path="/profile" element={<LearnerRoute><Profile /></LearnerRoute>} />
+              <Route path="/leaderboard" element={<LearnerRoute><Leaderboard /></LearnerRoute>} />
+              <Route path="/bookmarks" element={<LearnerRoute><Bookmarks /></LearnerRoute>} />
+              <Route path="/video-practice/:roomId" element={<LearnerRoute><VideoInterview /></LearnerRoute>} />
 
-            {/* Catch-all */}
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
-        </main>
-      </div>
+              {/* Catch-all */}
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </main>
+        </div>
+      </SubscriptionProvider>
     </Router>
   );
 }

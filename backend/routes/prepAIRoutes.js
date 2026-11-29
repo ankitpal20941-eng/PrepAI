@@ -4,7 +4,11 @@ const {
   getExams,
   getTests,
   getTestById,
+  startTestAttempt,
+  saveTestProgress,
   submitTestAttempt,
+  getUserTestHistory,
+  getUserAnalyticsOverview,
   aiTutorChat,
   evaluateInterviewTurn,
   getInterviewTracks,
@@ -16,12 +20,19 @@ const {
 } = require('../controllers/prepAIController');
 const auth = require('../middleware/auth');
 
-// Public or Protected routes
+// Public or Protected Exam & Test Routes
 router.get('/exams', getExams);
 router.post('/exams', auth, createExam);
 
 router.get('/tests', getTests);
+router.get('/tests/history', auth, getUserTestHistory);
+router.get('/analytics/overview', auth, getUserAnalyticsOverview);
 router.get('/tests/:id', getTestById);
+
+// Attempt lifecycle routes (Strict daily quota enforcement)
+router.post('/tests/:id/start', auth, startTestAttempt);
+router.post('/tests/start', auth, startTestAttempt);
+router.post('/tests/attempts/:attemptId/save-progress', auth, saveTestProgress);
 router.post('/tests/submit', auth, submitTestAttempt);
 
 // AI & Learning Tools

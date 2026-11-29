@@ -164,6 +164,20 @@
       "_id": "3030aef9da7359a35a8605e1",
       "id": "4f9fd941f5a8e06f2119d203",
       "createdAt": "2026-11-02T17:09:09.493Z"
+    },
+    {
+      "id": "test_candidate_1795962687043",
+      "_id": "test_candidate_1795962687043",
+      "name": "Test Student",
+      "email": "test_1795962687043@prepai.edu",
+      "role": "learner",
+      "subscriptionPlan": "pro",
+      "subscriptionStatus": "active",
+      "timezone": "Asia/Kolkata",
+      "createdAt": "2026-11-29T14:31:27.044Z",
+      "subscriptionStartDate": "2026-11-29T14:31:27.118Z",
+      "subscriptionEndDate": "2026-12-29T14:31:27.118Z",
+      "updatedAt": "2026-11-29T14:31:27.121Z"
     }
   ],
   "questions": [
@@ -2389,10 +2403,471 @@
   ],
   "exams": [],
   "tests": [],
-  "attempts": [],
+  "attempts": [
+    {
+      "id": "att_dfe203709b723d0a",
+      "_id": "att_dfe203709b723d0a",
+      "userId": "test_candidate_1795962687043",
+      "testId": "test_jee_adv_01",
+      "testTitle": "JEE Advanced Paper 1",
+      "status": "completed",
+      "durationMinutes": 45,
+      "startedAt": "2026-11-29T14:31:27.070Z",
+      "answers": {},
+      "markedForReview": [],
+      "visitedIndices": [
+        0
+      ],
+      "timeSpentSeconds": 0,
+      "createdAt": "2026-11-29T14:31:27.071Z",
+      "completedAt": "2026-11-29T14:31:27.080Z",
+      "score": 32,
+      "maxMarks": 40,
+      "accuracy": 80,
+      "updatedAt": "2026-11-29T14:31:27.080Z"
+    },
+    {
+      "id": "att_e1f4b0c9d5820463",
+      "_id": "att_e1f4b0c9d5820463",
+      "userId": "test_candidate_1795962687043",
+      "testId": "test_neet_ug_01",
+      "testTitle": "NEET UG Full Mock 1",
+      "status": "completed",
+      "durationMinutes": 45,
+      "startedAt": "2026-11-29T14:31:27.087Z",
+      "answers": {},
+      "markedForReview": [],
+      "visitedIndices": [
+        0
+      ],
+      "timeSpentSeconds": 0,
+      "createdAt": "2026-11-29T14:31:27.088Z",
+      "completedAt": "2026-11-29T14:31:27.092Z",
+      "score": 28,
+      "maxMarks": 40,
+      "accuracy": 70,
+      "updatedAt": "2026-11-29T14:31:27.093Z"
+    },
+    {
+      "id": "att_069f8d2c8dada2f9",
+      "_id": "att_069f8d2c8dada2f9",
+      "userId": "test_candidate_1795962687043",
+      "testId": "test_upsc_cse_01",
+      "testTitle": "UPSC CSE GS Paper 1",
+      "status": "completed",
+      "durationMinutes": 45,
+      "startedAt": "2026-11-29T14:31:27.099Z",
+      "answers": {},
+      "markedForReview": [],
+      "visitedIndices": [
+        0
+      ],
+      "timeSpentSeconds": 0,
+      "createdAt": "2026-11-29T14:31:27.100Z",
+      "completedAt": "2026-11-29T14:31:27.104Z",
+      "score": 18,
+      "maxMarks": 20,
+      "accuracy": 90,
+      "updatedAt": "2026-11-29T14:31:27.105Z"
+    },
+    {
+      "id": "att_8e8071ac374abd77",
+      "_id": "att_8e8071ac374abd77",
+      "userId": "test_candidate_1795962687043",
+      "testId": "test_gate_cs_01",
+      "testTitle": "GATE CS Mock 1",
+      "status": "in_progress",
+      "durationMinutes": 45,
+      "startedAt": "2026-11-29T14:31:27.125Z",
+      "answers": {},
+      "markedForReview": [],
+      "visitedIndices": [
+        0
+      ],
+      "timeSpentSeconds": 0,
+      "createdAt": "2026-11-29T14:31:27.126Z"
+    }
+  ],
   "interviews": [],
   "studyPlans": [],
   "flashcards": [],
   "auditLogs": [],
-  "rubrics": []
+  "rubrics": [],
+  "pricingPlans": [
+    {
+      "id": "free",
+      "tier": "free",
+      "name": "Free Plan",
+      "price": 0,
+      "currency": "INR",
+      "billingCycle": "lifetime",
+      "dailyMockTestLimit": 3,
+      "aiQueryDailyLimit": 5,
+      "interviewDailyLimit": 1,
+      "codingPracticeLimit": 5,
+      "targetAudience": "New students & early exam explorers",
+      "badge": "Current Plan",
+      "popular": false,
+      "features": [
+        {
+          "text": "3 Mock test attempts per day",
+          "included": true
+        },
+        {
+          "text": "Basic results with marks & percentage",
+          "included": true
+        },
+        {
+          "text": "Correct, incorrect & unattempted counts",
+          "included": true
+        },
+        {
+          "text": "Standard syllabus answer review",
+          "included": true
+        },
+        {
+          "text": "Basic AI tutor queries (5/day)",
+          "included": true
+        },
+        {
+          "text": "Limited interview practice (1 track/day)",
+          "included": true
+        },
+        {
+          "text": "Basic performance overview",
+          "included": true
+        },
+        {
+          "text": "Basic study planner",
+          "included": true
+        },
+        {
+          "text": "Limited coding practice sandbox",
+          "included": true
+        },
+        {
+          "text": "Section-wise performance breakdown",
+          "included": false
+        },
+        {
+          "text": "Deep AI-generated answer explanations",
+          "included": false
+        },
+        {
+          "text": "Topic-wise weakness detection & revision",
+          "included": false
+        },
+        {
+          "text": "Full historical test analytics & charts",
+          "included": false
+        },
+        {
+          "text": "AI voice mock interviews",
+          "included": false
+        },
+        {
+          "text": "Resume ATS scanner & question generator",
+          "included": false
+        },
+        {
+          "text": "Downloadable PDF performance reports",
+          "included": false
+        }
+      ],
+      "permissions": {
+        "voiceInterview": false,
+        "advancedAnalytics": false,
+        "resumeAnalyzer": false,
+        "deepAiExplanation": false,
+        "unlimitedHistory": false,
+        "pdfDownload": false,
+        "personalizedPlanner": false,
+        "codingLabAdvanced": false,
+        "smartRevision": false
+      }
+    },
+    {
+      "id": "starter",
+      "tier": "starter",
+      "name": "Starter Plan",
+      "price": 99,
+      "currency": "INR",
+      "billingCycle": "monthly",
+      "dailyMockTestLimit": 10,
+      "aiQueryDailyLimit": 25,
+      "interviewDailyLimit": 5,
+      "codingPracticeLimit": 20,
+      "targetAudience": "Regular practitioners wanting expanded preparation",
+      "badge": "Popular for Daily Practice",
+      "popular": false,
+      "features": [
+        {
+          "text": "10 Mock tests per day (Expanded allowance)",
+          "included": true
+        },
+        {
+          "text": "Detailed mock test performance reports",
+          "included": true
+        },
+        {
+          "text": "Section-wise performance analysis",
+          "included": true
+        },
+        {
+          "text": "Topic-wise accuracy & error tracking",
+          "included": true
+        },
+        {
+          "text": "Full historical test attempt logs",
+          "included": true
+        },
+        {
+          "text": "Detailed answer explanations & tips",
+          "included": true
+        },
+        {
+          "text": "25 Daily AI tutor queries",
+          "included": true
+        },
+        {
+          "text": "5 AI interview simulation sessions/day",
+          "included": true
+        },
+        {
+          "text": "Smart revision notebook & saved questions",
+          "included": true
+        },
+        {
+          "text": "Basic personalized study recommendations",
+          "included": true
+        },
+        {
+          "text": "Expanded coding practice test cases",
+          "included": true
+        },
+        {
+          "text": "AI voice mock interviews",
+          "included": false
+        },
+        {
+          "text": "Resume ATS scanner & question generator",
+          "included": false
+        },
+        {
+          "text": "Downloadable PDF performance reports",
+          "included": true
+        }
+      ],
+      "permissions": {
+        "voiceInterview": false,
+        "advancedAnalytics": true,
+        "resumeAnalyzer": false,
+        "deepAiExplanation": true,
+        "unlimitedHistory": true,
+        "pdfDownload": true,
+        "personalizedPlanner": false,
+        "codingLabAdvanced": true,
+        "smartRevision": true
+      }
+    },
+    {
+      "id": "pro",
+      "tier": "pro",
+      "name": "Pro Plan",
+      "price": 199,
+      "currency": "INR",
+      "billingCycle": "monthly",
+      "dailyMockTestLimit": 50,
+      "aiQueryDailyLimit": 100,
+      "interviewDailyLimit": 20,
+      "codingPracticeLimit": 100,
+      "targetAudience": "Serious national exam & corporate placement aspirants",
+      "badge": "Most Popular",
+      "popular": true,
+      "features": [
+        {
+          "text": "Unlimited mock test attempts (50/day fair-use)",
+          "included": true
+        },
+        {
+          "text": "Advanced AI tutor with unlimited doubt solving",
+          "included": true
+        },
+        {
+          "text": "AI interview simulator with voice audio mode",
+          "included": true
+        },
+        {
+          "text": "Technical, HR & resume-based interview tracks",
+          "included": true
+        },
+        {
+          "text": "Detailed AI evaluation with STAR rubric feedback",
+          "included": true
+        },
+        {
+          "text": "Advanced analytics & score improvement charts",
+          "included": true
+        },
+        {
+          "text": "Automated subject & topic weakness detection",
+          "included": true
+        },
+        {
+          "text": "Personalized AI study planner with calendar sync",
+          "included": true
+        },
+        {
+          "text": "Smart revision system & mistake retry loop",
+          "included": true
+        },
+        {
+          "text": "Advanced coding sandbox with full test runner",
+          "included": true
+        },
+        {
+          "text": "Resume ATS scanner & customized question generator",
+          "included": true
+        },
+        {
+          "text": "Downloadable PDF test & interview reports",
+          "included": true
+        },
+        {
+          "text": "Complete test, interview & progress history",
+          "included": true
+        },
+        {
+          "text": "Priority low-latency AI response routing",
+          "included": true
+        }
+      ],
+      "permissions": {
+        "voiceInterview": true,
+        "advancedAnalytics": true,
+        "resumeAnalyzer": true,
+        "deepAiExplanation": true,
+        "unlimitedHistory": true,
+        "pdfDownload": true,
+        "personalizedPlanner": true,
+        "codingLabAdvanced": true,
+        "smartRevision": true
+      }
+    },
+    {
+      "id": "annual_pro",
+      "tier": "annual_pro",
+      "name": "Annual Pro Plan",
+      "price": 1499,
+      "currency": "INR",
+      "billingCycle": "yearly",
+      "monthlyEquivalent": 125,
+      "dailyMockTestLimit": 50,
+      "aiQueryDailyLimit": 100,
+      "interviewDailyLimit": 20,
+      "codingPracticeLimit": 100,
+      "targetAudience": "Aspirants preparing across the full academic year",
+      "badge": "Best Value • Save 37%",
+      "popular": false,
+      "savingsText": "₹125/month billed as ₹1,499/year",
+      "features": [
+        {
+          "text": "All Pro features included for 365 days",
+          "included": true
+        },
+        {
+          "text": "Unlimited mock tests subject to fair use",
+          "included": true
+        },
+        {
+          "text": "Advanced AI tutor & voice interview practice",
+          "included": true
+        },
+        {
+          "text": "Personalized AI study planner & weakness tracker",
+          "included": true
+        },
+        {
+          "text": "Coding lab with 30+ SWE & DSA problem sandbox",
+          "included": true
+        },
+        {
+          "text": "Resume ATS scanner & interview generator",
+          "included": true
+        },
+        {
+          "text": "Smart revision system with spaced repetition deck",
+          "included": true
+        },
+        {
+          "text": "Downloadable official PDF performance certificates",
+          "included": true
+        },
+        {
+          "text": "Complete learning history & benchmark trends",
+          "included": true
+        },
+        {
+          "text": "Zero interruption priority customer support",
+          "included": true
+        }
+      ],
+      "permissions": {
+        "voiceInterview": true,
+        "advancedAnalytics": true,
+        "resumeAnalyzer": true,
+        "deepAiExplanation": true,
+        "unlimitedHistory": true,
+        "pdfDownload": true,
+        "personalizedPlanner": true,
+        "codingLabAdvanced": true,
+        "smartRevision": true
+      }
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "sub_faa121a9fc9a8305",
+      "_id": "sub_faa121a9fc9a8305",
+      "userId": "test_candidate_1795962687043",
+      "planId": "pro",
+      "planName": "Pro Plan",
+      "billingCycle": "monthly",
+      "amount": 199,
+      "amountPaise": 19900,
+      "currency": "INR",
+      "paymentStatus": "paid",
+      "gateway": "razorpay_test_sandbox",
+      "gatewayOrderId": "order_test_f617d4badec83a00",
+      "createdAt": "2026-11-29T14:31:27.114Z",
+      "gatewayPaymentId": "pay_test_1795962687116",
+      "gatewaySignature": "sandbox_test_sig",
+      "startDate": "2026-11-29T14:31:27.118Z",
+      "endDate": "2026-12-29T14:31:27.118Z",
+      "renewalDate": "2026-12-29T14:31:27.118Z",
+      "isActive": true,
+      "updatedAt": "2026-11-29T14:31:27.119Z"
+    }
+  ],
+  "dailyUsage": [
+    {
+      "userId": "test_candidate_1795962687043",
+      "dateKey": "2026-11-29",
+      "mockTestsUsed": 4,
+      "aiQueriesUsed": 0,
+      "interviewSessionsUsed": 0,
+      "attemptIds": [
+        "att_dfe203709b723d0a",
+        "att_e1f4b0c9d5820463",
+        "att_069f8d2c8dada2f9",
+        "att_8e8071ac374abd77"
+      ],
+      "activeAttemptId": "att_8e8071ac374abd77",
+      "_id": "84bd73e362288c5499cbe075",
+      "id": "84bd73e362288c5499cbe075",
+      "createdAt": "2026-11-29T14:31:27.069Z",
+      "updatedAt": "2026-11-29T14:31:27.129Z"
+    }
+  ],
+  "performanceReports": []
 }

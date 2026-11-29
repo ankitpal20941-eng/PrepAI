@@ -66,6 +66,9 @@ app.use('/api/results', require('./routes/resultRoutes'));
 app.use('/api/bookmarks', require('./routes/bookmarkRoutes'));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/prepai', require('./routes/prepAIRoutes'));
+app.use('/api/subscription', require('./routes/subscriptionRoutes'));
+app.use('/api/v1/subscription', require('./routes/subscriptionRoutes'));
+app.use('/api/v1/usage', require('./routes/subscriptionRoutes'));
 
 // Production Static Files & Single-Page Application (SPA) Fallback
 const frontendDist = path.join(__dirname, '../frontend/dist');

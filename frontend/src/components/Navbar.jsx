@@ -19,7 +19,8 @@ import {
   Search,
   Sun,
   Moon,
-  Trophy
+  Trophy,
+  Sparkles
 } from 'lucide-react';
 import { AuthContext } from '../context/auth-context';
 import { ThemeContext } from '../context/theme-context';
@@ -56,6 +57,7 @@ const Navbar = () => {
       location.pathname.startsWith('/resume-analyzer') ||
       location.pathname.startsWith('/planner') ||
       location.pathname.startsWith('/leaderboard') ||
+      location.pathname.startsWith('/pricing') ||
       location.pathname.startsWith('/video-practice')
     ) {
       if (currentPortal !== 'learner') setCurrentPortal('learner');
@@ -96,6 +98,7 @@ const Navbar = () => {
     { label: 'Coding Lab', icon: Code2, path: '/coding-lab' },
     { label: 'Resume', icon: FileText, path: '/resume-analyzer' },
     { label: 'AI Planner', icon: Calendar, path: '/planner' },
+    { label: 'Pricing', icon: Sparkles, path: '/pricing' },
     { label: 'Community', icon: Trophy, path: '/leaderboard' }
   ];
 
@@ -109,6 +112,7 @@ const Navbar = () => {
   const adminNav = [
     { label: 'Overview', icon: BarChart3, path: '/admin' },
     { label: 'Users', icon: GraduationCap, path: '/admin/users' },
+    { label: 'Pricing & Plans', icon: Sparkles, path: '/admin/plans' },
     { label: 'AI Settings', icon: Bot, path: '/admin/ai-config' },
     { label: 'Audit Logs', icon: Settings, path: '/admin/audit' }
   ];

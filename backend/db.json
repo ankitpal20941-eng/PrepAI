@@ -2867,6 +2867,18 @@
       "id": "84bd73e362288c5499cbe075",
       "createdAt": "2026-11-29T14:31:27.069Z",
       "updatedAt": "2026-11-29T14:31:27.129Z"
+    },
+    {
+      "userId": "usr_demo",
+      "dateKey": "2026-11-29",
+      "mockTestsUsed": 0,
+      "aiQueriesUsed": 0,
+      "interviewSessionsUsed": 0,
+      "attemptIds": [],
+      "activeAttemptId": null,
+      "_id": "8703e78f040825908353e50d",
+      "id": "8703e78f040825908353e50d",
+      "createdAt": "2026-11-29T14:37:26.791Z"
     }
   ],
   "performanceReports": []

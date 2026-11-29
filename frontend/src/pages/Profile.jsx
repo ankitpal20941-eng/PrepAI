@@ -103,7 +103,7 @@ const Profile = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/pricing')}
-              className="rounded-lg bg-[#ff6161] hover:bg-[#ff7575] text-white text-xs font-bold px-3.5 py-2 transition flex items-center gap-1.5 shadow"
+              className="rounded-lg bg-[#ff6161] hover:bg-[#ff7575] text-white text-xs font-bold px-3.5 py-2 cursor-pointer transition-all duration-200 transform hover:scale-[1.04] active:scale-[0.97] flex items-center gap-1.5 shadow hover:shadow-lg hover:shadow-[#ff6161]/30"
             >
               <Zap className="h-3.5 w-3.5" />
               <span>{isPaid ? 'Change Plan' : 'Upgrade to Premium'}</span>
@@ -111,7 +111,7 @@ const Profile = () => {
             {isPaid && (
               <button
                 onClick={cancelSubscription}
-                className="rounded-lg border border-[var(--mc-hairline)] bg-[#101111] hover:bg-[#18191a] text-zinc-300 text-xs font-medium px-3 py-2 transition"
+                className="rounded-lg border border-[var(--mc-hairline)] bg-[#101111] hover:bg-[#18191a] text-zinc-300 text-xs font-medium px-3 py-2 cursor-pointer transition"
               >
                 Cancel Renewal
               </button>

@@ -419,7 +419,7 @@ const CbtMockTest = () => {
               {isLimitReached && (
                 <button
                   onClick={() => openUpgradeModal({ reason: 'daily_limit' })}
-                  className="text-xs text-amber-400 hover:underline font-semibold flex items-center gap-1 mt-1"
+                  className="text-xs text-amber-400 hover:underline font-semibold flex items-center gap-1 mt-1 cursor-pointer transition"
                 >
                   <Zap className="h-3 w-3" /> Upgrade to Pro for Unlimited Tests
                 </button>
@@ -511,10 +511,10 @@ const CbtMockTest = () => {
 
               <button
                 onClick={handleStartTest}
-                className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 shadow-lg ${
+                className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm cursor-pointer transition-all duration-200 transform hover:scale-[1.03] active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg ${
                   isLimitReached 
-                    ? 'bg-amber-500 hover:bg-amber-600 text-black shadow-amber-500/20' 
-                    : 'bg-[#ff6161] hover:bg-[#ff7575] text-white shadow-[#ff6161]/25'
+                    ? 'bg-amber-500 hover:bg-amber-600 text-black shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40' 
+                    : 'bg-[#ff6161] hover:bg-[#ff7575] text-white shadow-[#ff6161]/25 hover:shadow-xl hover:shadow-[#ff6161]/40'
                 }`}
               >
                 {isLimitReached ? (
@@ -704,7 +704,7 @@ const CbtMockTest = () => {
               </div>
               <button
                 onClick={() => openUpgradeModal({ reason: 'feature', title: 'Unlock Pro Mock Test Analytics' })}
-                className="mc-btn mc-btn-primary text-xs whitespace-nowrap"
+                className="mc-btn mc-btn-primary text-xs whitespace-nowrap cursor-pointer transition-all duration-200 transform hover:scale-[1.04] active:scale-[0.97] hover:shadow-lg hover:shadow-[#ff6161]/30"
               >
                 <Zap className="h-3.5 w-3.5" />
                 <span>Upgrade to Pro (₹199/mo)</span>

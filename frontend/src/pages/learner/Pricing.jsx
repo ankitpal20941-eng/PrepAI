@@ -146,14 +146,14 @@ const Pricing = () => {
             return (
               <div
                 key={plan.id}
-                className={`relative flex flex-col justify-between rounded-2xl p-6 border transition duration-200 ${
+                className={`relative flex flex-col justify-between rounded-2xl p-6 border transition-all duration-300 hover:-translate-y-1 ${
                   isCurrent 
-                    ? 'border-emerald-500/50 bg-[#0d0f0e]' 
+                    ? 'border-emerald-500/50 bg-[#0d0f0e] shadow-lg shadow-emerald-500/5' 
                     : isPro 
-                      ? 'border-[#ff6161]/60 bg-gradient-to-b from-[#ff6161]/10 via-[#101111] to-[#0a0a0a] shadow-xl shadow-[#ff6161]/5' 
+                      ? 'border-[#ff6161]/60 bg-gradient-to-b from-[#ff6161]/10 via-[#101111] to-[#0a0a0a] shadow-xl shadow-[#ff6161]/10 hover:border-[#ff6161] hover:shadow-[#ff6161]/20' 
                       : isAnnual 
-                        ? 'border-amber-500/40 bg-[#101111]' 
-                        : 'border-[var(--mc-hairline)] bg-[var(--mc-surface)]'
+                        ? 'border-amber-500/40 bg-[#101111] hover:border-amber-500/80 hover:shadow-lg hover:shadow-amber-500/10' 
+                        : 'border-[var(--mc-hairline)] bg-[var(--mc-surface)] hover:border-zinc-700 hover:shadow-lg'
                 }`}
               >
                 {/* Badge */}
@@ -253,24 +253,24 @@ const Pricing = () => {
                   {isCurrent ? (
                     <button
                       disabled
-                      className="w-full rounded-xl py-3 text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-default"
+                      className="w-full rounded-xl py-3 text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed opacity-80"
                     >
                       Active Plan
                     </button>
                   ) : plan.price === 0 ? (
                     <button
                       disabled
-                      className="w-full rounded-xl py-3 text-xs font-semibold bg-zinc-800 text-zinc-400 cursor-default"
+                      className="w-full rounded-xl py-3 text-xs font-semibold bg-zinc-800 text-zinc-400 cursor-not-allowed opacity-80"
                     >
                       Included by Default
                     </button>
                   ) : (
                     <button
                       onClick={() => startCheckout(plan)}
-                      className={`w-full rounded-xl py-3 text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md ${
+                      className={`w-full rounded-xl py-3 text-xs font-bold cursor-pointer transition-all duration-200 transform hover:scale-[1.03] active:scale-[0.98] flex items-center justify-center gap-1.5 shadow-md ${
                         isPro 
-                          ? 'bg-[#ff6161] hover:bg-[#ff7575] text-white shadow-[#ff6161]/20' 
-                          : 'bg-[#18191a] hover:bg-[#242728] text-white border border-[var(--mc-hairline)]'
+                          ? 'bg-[#ff6161] hover:bg-[#ff7575] text-white shadow-[#ff6161]/30 hover:shadow-lg hover:shadow-[#ff6161]/40' 
+                          : 'bg-[#18191a] hover:bg-[#242728] text-white border border-[var(--mc-hairline)] hover:border-zinc-500 hover:shadow-md'
                       }`}
                     >
                       <Zap className="h-3.5 w-3.5" />

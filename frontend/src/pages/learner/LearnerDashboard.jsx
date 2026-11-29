@@ -254,7 +254,7 @@ const LearnerDashboard = () => {
                 <div className="flex items-center justify-between pt-1">
                   <button
                     onClick={() => navigate('/pricing')}
-                    className="text-xs font-semibold text-[#57c1ff] hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-[#57c1ff] hover:underline cursor-pointer flex items-center gap-1 transition"
                   >
                     <span>View Pricing Plans</span>
                     <ArrowRight className="h-3 w-3" />
@@ -262,7 +262,7 @@ const LearnerDashboard = () => {
                   {currentPlan.id === 'free' && (
                     <button
                       onClick={() => openUpgradeModal({ reason: 'daily_limit' })}
-                      className="rounded-lg bg-[#ff6161] hover:bg-[#ff7575] text-white text-[11px] font-bold px-3 py-1 flex items-center gap-1 transition"
+                      className="rounded-lg bg-[#ff6161] hover:bg-[#ff7575] text-white text-[11px] font-bold px-3 py-1 flex items-center gap-1 cursor-pointer transition-all duration-200 transform hover:scale-[1.05] active:scale-[0.97] shadow hover:shadow-md hover:shadow-[#ff6161]/30"
                     >
                       <Zap className="h-3 w-3" />
                       <span>Upgrade Plan</span>

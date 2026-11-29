@@ -125,8 +125,9 @@ html.dark {
   }
 
   p { margin: 0; }
-  a { color: inherit; }
-  button { font-family: inherit; }
+  a { color: inherit; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; }
+  button:disabled, [disabled] { cursor: not-allowed !important; }
 
   ::selection {
     background: var(--mc-accent-soft);

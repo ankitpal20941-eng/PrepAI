@@ -32,7 +32,7 @@ const CheckoutModal = () => {
       >
         <button
           onClick={() => setCheckoutModalOpen(false)}
-          className="absolute right-4 top-4 rounded-lg p-2 text-[var(--mc-mute)] hover:bg-[#1a1b1d] hover:text-white transition"
+          className="absolute right-4 top-4 rounded-lg p-2 text-[var(--mc-mute)] hover:bg-[#1a1b1d] hover:text-white cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -93,7 +93,7 @@ const CheckoutModal = () => {
           <button
             onClick={handleSimulatePayment}
             disabled={processingPayment}
-            className="w-full rounded-xl bg-[#ff6161] hover:bg-[#ff7575] disabled:opacity-50 text-white font-semibold py-3 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-[#ff6161]/10"
+            className="w-full rounded-xl bg-[#ff6161] hover:bg-[#ff7575] disabled:opacity-50 text-white font-semibold py-3 text-sm cursor-pointer transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg shadow-[#ff6161]/25 hover:shadow-xl hover:shadow-[#ff6161]/35"
           >
             {processingPayment ? (
               <>

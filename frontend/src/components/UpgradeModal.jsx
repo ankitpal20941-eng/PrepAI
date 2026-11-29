@@ -38,7 +38,7 @@ const UpgradeModal = () => {
         {/* Close Button */}
         <button
           onClick={closeUpgradeModal}
-          className="absolute right-4 top-4 rounded-lg p-2 text-[var(--mc-mute)] hover:bg-[#1a1b1d] hover:text-white transition"
+          className="absolute right-4 top-4 rounded-lg p-2 text-[var(--mc-mute)] hover:bg-[#1a1b1d] hover:text-white cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -76,12 +76,12 @@ const UpgradeModal = () => {
             return (
               <div
                 key={plan.id}
-                className={`relative flex flex-col justify-between rounded-xl p-5 border transition hover:border-[#ff6161]/60 ${
+                className={`relative flex flex-col justify-between rounded-xl p-5 border transition-all duration-300 hover:-translate-y-1 ${
                   isPro 
-                    ? 'border-[#ff6161]/50 bg-gradient-to-b from-[#ff6161]/10 via-[#101111] to-[#0d0d0d] shadow-lg shadow-[#ff6161]/5' 
+                    ? 'border-[#ff6161]/50 bg-gradient-to-b from-[#ff6161]/10 via-[#101111] to-[#0d0d0d] shadow-lg shadow-[#ff6161]/5 hover:border-[#ff6161] hover:shadow-[#ff6161]/20' 
                     : isAnnual 
-                      ? 'border-emerald-500/40 bg-[#101111]' 
-                      : 'border-[var(--mc-hairline)] bg-[#0d0d0d]'
+                      ? 'border-emerald-500/40 bg-[#101111] hover:border-emerald-500 hover:shadow-lg hover:shadow-emerald-500/10' 
+                      : 'border-[var(--mc-hairline)] bg-[#0d0d0d] hover:border-zinc-700 hover:shadow-md'
                 }`}
               >
                 {/* Popular or Best Value Badge */}
@@ -144,14 +144,14 @@ const UpgradeModal = () => {
 
                 <button
                   onClick={() => handleSelectPlan(plan)}
-                  className={`w-full rounded-lg py-2.5 text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
+                  className={`w-full rounded-lg py-2.5 text-xs font-semibold cursor-pointer transition-all duration-200 transform hover:scale-[1.04] active:scale-[0.97] flex items-center justify-center gap-1.5 ${
                     isPro 
-                      ? 'bg-[#ff6161] hover:bg-[#ff7575] text-white shadow-md' 
-                      : 'bg-[#18191a] hover:bg-[#242728] text-white border border-[var(--mc-hairline)]'
+                      ? 'bg-[#ff6161] hover:bg-[#ff7575] text-white shadow-md hover:shadow-lg hover:shadow-[#ff6161]/30' 
+                      : 'bg-[#18191a] hover:bg-[#242728] text-white border border-[var(--mc-hairline)] hover:border-zinc-500 hover:shadow-md'
                   }`}
                 >
                   <Zap className="h-3.5 w-3.5" />
-                  Upgrade to {plan.name.replace(' Plan', '')}
+                  <span>Upgrade to {plan.name.replace(' Plan', '')}</span>
                 </button>
               </div>
             );
@@ -162,14 +162,14 @@ const UpgradeModal = () => {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[var(--mc-hairline)] text-xs">
           <button
             onClick={closeUpgradeModal}
-            className="text-[var(--mc-mute)] hover:text-white transition order-2 sm:order-1"
+            className="text-[var(--mc-mute)] hover:text-white cursor-pointer transition-colors order-2 sm:order-1"
           >
             Continue with Free Plan (Wait for midnight reset)
           </button>
 
           <button
             onClick={handleGoToPricing}
-            className="inline-flex items-center gap-1.5 font-medium text-[#57c1ff] hover:underline order-1 sm:order-2"
+            className="inline-flex items-center gap-1.5 font-medium text-[#57c1ff] hover:underline cursor-pointer transition order-1 sm:order-2"
           >
             <span>Compare all 4 plans & full feature breakdown</span>
             <ArrowRight className="h-3.5 w-3.5" />

@@ -8,6 +8,7 @@ const {
   getPaymentGatewayConfig,
   checkoutSubscription,
   verifyPayment,
+  applyPromoCode,
   cancelSubscription,
   adminUpdatePricingPlan,
   adminUpdateUsageLimits,
@@ -23,6 +24,7 @@ router.get('/status', auth, getSubscriptionStatus);
 router.get('/usage/daily', auth, getDailyUsageDetails);
 router.post('/checkout', auth, checkoutSubscription);
 router.post('/verify-payment', auth, verifyPayment);
+router.post('/apply-promo', auth, applyPromoCode);
 router.post('/cancel', auth, cancelSubscription);
 
 // Admin pricing & subscription management routes

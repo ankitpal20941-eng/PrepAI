@@ -151,6 +151,27 @@ export const SubscriptionProvider = ({ children }) => {
     }
   };
 
+  // Apply VIP / Evaluator Promo Code
+  const applyPromo = async (promoCode) => {
+    try {
+      setProcessingPayment(true);
+      const res = await api.post('/api/subscription/apply-promo', { promoCode });
+      toast.success(res.data.message || 'VIP Code Applied! Upgraded to Pro Plan.', {
+        icon: '🎉',
+        duration: 5000
+      });
+      setCheckoutModalOpen(false);
+      setUpgradeModalOpen(false);
+      await refreshSubscription();
+      return true;
+    } catch (err) {
+      toast.error(err.response?.data?.error || err.message || 'Invalid promo code');
+      return false;
+    } finally {
+      setProcessingPayment(false);
+    }
+  };
+
   const currentPlan = subscription?.plan || { id: 'free', name: 'Free Plan', tier: 'free' };
 
   return (
@@ -173,6 +194,7 @@ export const SubscriptionProvider = ({ children }) => {
         activeOrder,
         startCheckout,
         verifyAndActivate,
+        applyPromo,
         cancelSubscription,
         processingPayment
       }}

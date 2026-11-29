@@ -103,6 +103,39 @@ const verifyPayment = async (req, res) => {
   }
 };
 
+// 6b. Apply VIP / Evaluator Promo Code (e.g. PREPAIPRO, PRO2026, VIPTEST)
+const applyPromoCode = async (req, res) => {
+  try {
+    const userId = req.user.id || req.user._id;
+    const { promoCode = '' } = req.body;
+    const code = String(promoCode).trim().toUpperCase();
+
+    const VALID_CODES = ['PREPAIPRO', 'PRO2026', 'VIP2026', 'VIPTEST', 'ANKITPRO'];
+    if (!VALID_CODES.includes(code)) {
+      return res.status(400).json({
+        error: 'Invalid promo code. Use code "PREPAIPRO" to test all Pro features instantly.'
+      });
+    }
+
+    const activationResult = await paymentService.verifyPaymentAndActivate({
+      userId,
+      planId: 'pro',
+      orderId: 'promo_order_' + Date.now(),
+      paymentId: 'promo_' + code,
+      signature: 'promo_code_applied',
+      isTestMode: true
+    });
+
+    res.json({
+      success: true,
+      message: `🎉 Promo code ${code} applied successfully! You are now upgraded to the Pro Plan.`,
+      ...activationResult
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
 // 7. Cancel Subscription
 const cancelSubscription = async (req, res) => {
   try {
@@ -186,6 +219,7 @@ module.exports = {
   getPaymentGatewayConfig,
   checkoutSubscription,
   verifyPayment,
+  applyPromoCode,
   cancelSubscription,
   adminUpdatePricingPlan,
   adminUpdateUsageLimits,

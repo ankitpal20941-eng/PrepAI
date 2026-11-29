@@ -115,7 +115,11 @@
       "skills": [],
       "_id": "b21307491a40aa53031be5e4",
       "id": "c9dd12407a74daacc68d363a",
-      "createdAt": "2026-11-02T15:56:02.824Z"
+      "createdAt": "2026-11-02T15:56:02.824Z",
+      "subscriptionPlan": "pro",
+      "subscriptionStatus": "active",
+      "subscriptionStartDate": "2026-11-29T14:50:13.516Z",
+      "subscriptionEndDate": "2028-11-29T14:50:13.514Z"
     },
     {
       "name": "Ankit Pal",
@@ -131,7 +135,12 @@
       "todayCompletedTasks": 3,
       "_id": "7a82ac6f6b6fdfcc971eb568",
       "id": "9fa74104264156aafa13dad8",
-      "createdAt": "2026-11-02T17:09:09.358Z"
+      "createdAt": "2026-11-02T17:09:09.358Z",
+      "subscriptionPlan": "pro",
+      "subscriptionStatus": "active",
+      "subscriptionStartDate": "2026-11-29T14:53:08.066Z",
+      "subscriptionEndDate": "2026-12-29T14:53:08.066Z",
+      "updatedAt": "2026-11-29T14:53:08.072Z"
     },
     {
       "name": "Dr. Ramesh Sharma",
@@ -178,6 +187,21 @@
       "subscriptionStartDate": "2026-11-29T14:31:27.118Z",
       "subscriptionEndDate": "2026-12-29T14:31:27.118Z",
       "updatedAt": "2026-11-29T14:31:27.121Z"
+    },
+    {
+      "id": "usr_pro_vip_2026",
+      "_id": "usr_pro_vip_2026",
+      "name": "Pro VIP Candidate",
+      "email": "pro@prepai.edu",
+      "password": "$2b$10$hgrldKyak1q1UbXFwvE50.JuQYLTOS46s3HV2vGDZw154p8rz7vwi",
+      "role": "learner",
+      "subscriptionPlan": "pro",
+      "subscriptionStatus": "active",
+      "subscriptionStartDate": "2026-11-29T14:50:13.584Z",
+      "subscriptionEndDate": "2028-11-29T14:50:13.514Z",
+      "timezone": "Asia/Kolkata",
+      "streak": 15,
+      "readinessScore": 95
     }
   ],
   "questions": [
@@ -2847,6 +2871,21 @@
       "renewalDate": "2026-12-29T14:31:27.118Z",
       "isActive": true,
       "updatedAt": "2026-11-29T14:31:27.119Z"
+    },
+    {
+      "userId": "usr_learner_1",
+      "gatewayOrderId": "promo_test_order",
+      "paymentStatus": "paid",
+      "gatewayPaymentId": "promo_code_PREPAIPRO",
+      "gatewaySignature": "sandbox_test_signature",
+      "startDate": "2026-11-29T14:53:08.066Z",
+      "endDate": "2026-12-29T14:53:08.066Z",
+      "renewalDate": "2026-12-29T14:53:08.066Z",
+      "isActive": true,
+      "updatedAt": "2026-11-29T14:53:08.069Z",
+      "_id": "0e7f1fcb395e1331ec681626",
+      "id": "0e7f1fcb395e1331ec681626",
+      "createdAt": "2026-11-29T14:52:50.237Z"
     }
   ],
   "dailyUsage": [

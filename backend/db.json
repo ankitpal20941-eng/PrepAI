@@ -138,9 +138,9 @@
       "createdAt": "2026-11-02T17:09:09.358Z",
       "subscriptionPlan": "pro",
       "subscriptionStatus": "active",
-      "subscriptionStartDate": "2026-11-29T14:53:08.066Z",
-      "subscriptionEndDate": "2026-12-29T14:53:08.066Z",
-      "updatedAt": "2026-11-29T14:53:08.072Z"
+      "subscriptionStartDate": "2026-11-29T14:55:22.388Z",
+      "subscriptionEndDate": "2026-12-29T14:55:22.388Z",
+      "updatedAt": "2026-11-29T14:55:22.396Z"
     },
     {
       "name": "Dr. Ramesh Sharma",
@@ -2414,6 +2414,374 @@
       "_id": "b2557b04e1f7b5e0b6fac34a",
       "id": "f4a3189edab2fb70822624ab",
       "createdAt": "2026-04-16T05:44:24.974Z"
+    },
+    {
+      "id": "res_1795964260984",
+      "_id": "res_1795964260984",
+      "userId": "usr_pro_vip_2026",
+      "testId": "test_cbt_jee",
+      "testTitle": "All-India CBT Mock Test 1 – JEE / Advanced Tier",
+      "examId": "exam_jee_adv",
+      "examName": "JEE Advanced 2026",
+      "totalQuestions": 10,
+      "correctCount": 0,
+      "incorrectCount": 2,
+      "unattemptedCount": 8,
+      "totalScore": -2,
+      "maxMarks": 40,
+      "percentage": 0,
+      "accuracy": 0,
+      "timeSpentSeconds": 13,
+      "avgTimePerQuestion": 1,
+      "markingScheme": {
+        "correctMarks": 4,
+        "negativeMarks": -1
+      },
+      "sectionAnalysis": [
+        {
+          "name": "Physics",
+          "total": 4,
+          "correct": 0,
+          "incorrect": 2,
+          "unattempted": 2,
+          "score": -2,
+          "maxMarks": 16,
+          "accuracy": 0
+        },
+        {
+          "name": "Chemistry",
+          "total": 2,
+          "correct": 0,
+          "incorrect": 0,
+          "unattempted": 2,
+          "score": 0,
+          "maxMarks": 8,
+          "accuracy": 0
+        },
+        {
+          "name": "Mathematics",
+          "total": 4,
+          "correct": 0,
+          "incorrect": 0,
+          "unattempted": 4,
+          "score": 0,
+          "maxMarks": 16,
+          "accuracy": 0
+        }
+      ],
+      "topicWeaknesses": [
+        {
+          "topic": "Physics",
+          "mistakes": 2,
+          "accuracy": 0,
+          "recommendation": "Revise Physics fundamental concepts and solve 15 targeted practice numericals."
+        }
+      ],
+      "topicStrengths": [],
+      "evaluatedQuestions": [
+        {
+          "questionId": "jee_q1",
+          "number": 1,
+          "text": "A charged particle having charge q and mass m enters a uniform magnetic field B perpendicular to its velocity v. What is the radius of the circular path?",
+          "options": [
+            {
+              "id": "A",
+              "text": "R = (m * v) / (q * B)"
+            },
+            {
+              "id": "B",
+              "text": "R = (q * B) / (m * v)"
+            },
+            {
+              "id": "C",
+              "text": "R = (m * B) / (q * v)"
+            },
+            {
+              "id": "D",
+              "text": "R = (q * v) / (m * B)"
+            }
+          ],
+          "userAnswer": "B",
+          "correctAnswer": "A",
+          "status": "incorrect",
+          "marksEarned": -1,
+          "explanation": "The centripetal force is supplied by the magnetic Lorentz force: m*v^2 / R = q*v*B => R = (m * v) / (q * B).",
+          "section": "Physics",
+          "topic": "Physics",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q2",
+          "number": 2,
+          "text": "In Young's double-slit experiment, if the wavelength of monochromatic light is doubled and distance between slits is halved, the fringe width will:",
+          "options": [
+            {
+              "id": "A",
+              "text": "Remain unchanged"
+            },
+            {
+              "id": "B",
+              "text": "Become 4 times"
+            },
+            {
+              "id": "C",
+              "text": "Become half"
+            },
+            {
+              "id": "D",
+              "text": "Become 2 times"
+            }
+          ],
+          "userAnswer": "D",
+          "correctAnswer": "B",
+          "status": "incorrect",
+          "marksEarned": -1,
+          "explanation": "Fringe width β = (λ * D) / d. If λ' = 2λ and d' = d/2, then β' = (2λ * D) / (d / 2) = 4 * β.",
+          "section": "Physics",
+          "topic": "Physics",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q3",
+          "number": 3,
+          "text": "Which of the following coordination complexes is expected to exhibit diamagnetism and inner orbital octahedral geometry?",
+          "options": [
+            {
+              "id": "A",
+              "text": "[Fe(CN)6]4-"
+            },
+            {
+              "id": "B",
+              "text": "[FeF6]3-"
+            },
+            {
+              "id": "C",
+              "text": "[NiCl4]2-"
+            },
+            {
+              "id": "D",
+              "text": "[CoF6]3-"
+            }
+          ],
+          "userAnswer": null,
+          "correctAnswer": "A",
+          "status": "unattempted",
+          "marksEarned": 0,
+          "explanation": "In [Fe(CN)6]4-, Fe is in +2 oxidation state (3d6). CN- is a strong field ligand, forcing pairing of all 6 d-electrons into t2g orbitals with zero unpaired electrons (d2sp3 diamagnetic).",
+          "section": "Chemistry",
+          "topic": "Chemistry",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q4",
+          "number": 4,
+          "text": "According to Le Chatelier's principle, for an exothermic reaction at equilibrium: N2(g) + 3H2(g) ⇌ 2NH3(g), an increase in temperature will:",
+          "options": [
+            {
+              "id": "A",
+              "text": "Shift equilibrium to the right"
+            },
+            {
+              "id": "B",
+              "text": "Shift equilibrium to the left (favouring reactants)"
+            },
+            {
+              "id": "C",
+              "text": "Have no effect on equilibrium yield"
+            },
+            {
+              "id": "D",
+              "text": "Increase the equilibrium constant Kp"
+            }
+          ],
+          "userAnswer": null,
+          "correctAnswer": "B",
+          "status": "unattempted",
+          "marksEarned": 0,
+          "explanation": "For an exothermic reaction (ΔH < 0), adding heat shifts the equilibrium in the endothermic direction (backward to reactants).",
+          "section": "Chemistry",
+          "topic": "Chemistry",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q5",
+          "number": 5,
+          "text": "Evaluate the limit: lim (x -> 0) [sin(5x) / tan(2x)].",
+          "options": [
+            {
+              "id": "A",
+              "text": "5/2"
+            },
+            {
+              "id": "B",
+              "text": "2/5"
+            },
+            {
+              "id": "C",
+              "text": "1"
+            },
+            {
+              "id": "D",
+              "text": "0"
+            }
+          ],
+          "userAnswer": null,
+          "correctAnswer": "A",
+          "status": "unattempted",
+          "marksEarned": 0,
+          "explanation": "lim (x->0) [sin(5x)/(5x) * 5] / [tan(2x)/(2x) * 2] = (1 * 5) / (1 * 2) = 5/2 = 2.5.",
+          "section": "Mathematics",
+          "topic": "Mathematics",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q6",
+          "number": 6,
+          "text": "The value of the definite integral ∫ from 0 to π/2 of [sin(x) / (sin(x) + cos(x))] dx is:",
+          "options": [
+            {
+              "id": "A",
+              "text": "π / 4"
+            },
+            {
+              "id": "B",
+              "text": "π / 2"
+            },
+            {
+              "id": "C",
+              "text": "π"
+            },
+            {
+              "id": "D",
+              "text": "0"
+            }
+          ],
+          "userAnswer": null,
+          "correctAnswer": "A",
+          "status": "unattempted",
+          "marksEarned": 0,
+          "explanation": "Using property I = ∫[f(a+b-x)], adding both equations gives 2I = ∫[0 to π/2] 1 dx = π/2 => I = π/4.",
+          "section": "Mathematics",
+          "topic": "Mathematics",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q7",
+          "number": 7,
+          "text": "A Carnot engine operates between temperatures 500 K and 300 K. What is its maximum theoretical thermodynamic efficiency?",
+          "options": [
+            {
+              "id": "A",
+              "text": "40%"
+            },
+            {
+              "id": "B",
+              "text": "60%"
+            },
+            {
+              "id": "C",
+              "text": "25%"
+            },
+            {
+              "id": "D",
+              "text": "50%"
+            }
+          ],
+          "userAnswer": null,
+          "correctAnswer": "A",
+          "status": "unattempted",
+          "marksEarned": 0,
+          "explanation": "Efficiency η = 1 - (Tc / Th) = 1 - (300 / 500) = 0.40 = 40%.",
+          "section": "Physics",
+          "topic": "Physics",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q8",
+          "number": 8,
+          "text": "(Multiple Correct) If a 3x3 real matrix A satisfies A^T = -A (skew-symmetric), which of the following statements MUST be true?",
+          "options": [
+            {
+              "id": "A",
+              "text": "The determinant of A is zero"
+            },
+            {
+              "id": "B",
+              "text": "All diagonal entries of A are zero"
+            },
+            {
+              "id": "C",
+              "text": "All eigenvalues of A are purely imaginary or zero"
+            },
+            {
+              "id": "D",
+              "text": "A is always invertible"
+            }
+          ],
+          "userAnswer": null,
+          "correctAnswer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "status": "unattempted",
+          "marksEarned": 0,
+          "explanation": "For odd order skew-symmetric matrix, det(A) = 0 (hence not invertible). Diagonal entries are zero, and eigenvalues are purely imaginary or zero.",
+          "section": "Mathematics",
+          "topic": "Mathematics",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q9",
+          "number": 9,
+          "text": "(Multiple Correct) For an ideal gas undergoing an adiabatic reversible expansion:",
+          "options": [
+            {
+              "id": "A",
+              "text": "Heat exchange dQ = 0"
+            },
+            {
+              "id": "B",
+              "text": "Temperature of the gas decreases"
+            },
+            {
+              "id": "C",
+              "text": "Internal energy of the gas decreases"
+            },
+            {
+              "id": "D",
+              "text": "Work done on the surroundings is zero"
+            }
+          ],
+          "userAnswer": null,
+          "correctAnswer": [
+            "A",
+            "B",
+            "C"
+          ],
+          "status": "unattempted",
+          "marksEarned": 0,
+          "explanation": "In adiabatic expansion dQ=0. By 1st law dU = -dW. Since dW > 0 (expansion), dU < 0, hence internal energy and temperature decrease.",
+          "section": "Physics",
+          "topic": "Physics",
+          "difficulty": "Medium"
+        },
+        {
+          "questionId": "jee_q10",
+          "number": 10,
+          "text": "Numerical Answer: If f(x) = 3x^2 - 12x + 7, find the minimum value of f(x) for all real x.",
+          "userAnswer": null,
+          "correctAnswer": "-5",
+          "status": "unattempted",
+          "marksEarned": 0,
+          "explanation": "f'(x) = 6x - 12 = 0 => x = 2. f''(x) = 6 > 0 (minimum). Minimum value = 3(4) - 12(2) + 7 = 12 - 24 + 7 = -5.",
+          "section": "Mathematics",
+          "topic": "Mathematics",
+          "difficulty": "Medium"
+        }
+      ],
+      "submittedAt": "2026-11-29T14:57:40.984Z",
+      "createdAt": "2026-11-29T14:57:40.986Z"
     }
   ],
   "bookmarks": [
@@ -2510,6 +2878,74 @@
       ],
       "timeSpentSeconds": 0,
       "createdAt": "2026-11-29T14:31:27.126Z"
+    },
+    {
+      "id": "att_76e676235d33bd8e",
+      "_id": "att_76e676235d33bd8e",
+      "userId": "usr_pro_vip_2026",
+      "testId": "test_cbt_jee",
+      "testTitle": "All-India CBT Mock Test 1 – JEE / Advanced Tier",
+      "status": "completed",
+      "durationMinutes": 45,
+      "startedAt": "2026-11-29T14:57:27.439Z",
+      "answers": {
+        "jee_q1": "B",
+        "jee_q2": "D"
+      },
+      "markedForReview": [],
+      "visitedIndices": [
+        0
+      ],
+      "timeSpentSeconds": 13,
+      "createdAt": "2026-11-29T14:57:27.441Z",
+      "updatedAt": "2026-11-29T14:57:40.992Z",
+      "completedAt": "2026-11-29T14:57:40.990Z",
+      "score": -2,
+      "maxMarks": 40,
+      "correctCount": 0,
+      "incorrectCount": 2,
+      "unattemptedCount": 8,
+      "accuracy": 0,
+      "sectionAnalysis": [
+        {
+          "name": "Physics",
+          "total": 4,
+          "correct": 0,
+          "incorrect": 2,
+          "unattempted": 2,
+          "score": -2,
+          "maxMarks": 16,
+          "accuracy": 0
+        },
+        {
+          "name": "Chemistry",
+          "total": 2,
+          "correct": 0,
+          "incorrect": 0,
+          "unattempted": 2,
+          "score": 0,
+          "maxMarks": 8,
+          "accuracy": 0
+        },
+        {
+          "name": "Mathematics",
+          "total": 4,
+          "correct": 0,
+          "incorrect": 0,
+          "unattempted": 4,
+          "score": 0,
+          "maxMarks": 16,
+          "accuracy": 0
+        }
+      ],
+      "topicWeaknesses": [
+        {
+          "topic": "Physics",
+          "mistakes": 2,
+          "accuracy": 0,
+          "recommendation": "Revise Physics fundamental concepts and solve 15 targeted practice numericals."
+        }
+      ]
     }
   ],
   "interviews": [],
@@ -2886,6 +3322,51 @@
       "_id": "0e7f1fcb395e1331ec681626",
       "id": "0e7f1fcb395e1331ec681626",
       "createdAt": "2026-11-29T14:52:50.237Z"
+    },
+    {
+      "id": "sub_1d65535674d30abf",
+      "_id": "sub_1d65535674d30abf",
+      "userId": "usr_demo",
+      "planId": "pro",
+      "planName": "Pro Plan",
+      "billingCycle": "monthly",
+      "amount": 199,
+      "amountPaise": 19900,
+      "currency": "INR",
+      "paymentStatus": "pending",
+      "gateway": "razorpay_test_sandbox",
+      "gatewayOrderId": "order_test_a497e6a15004c762",
+      "createdAt": "2026-11-29T14:55:03.869Z"
+    },
+    {
+      "userId": "usr_demo",
+      "gatewayOrderId": "promo_order_1795964122381",
+      "paymentStatus": "paid",
+      "gatewayPaymentId": "promo_PREPAIPRO",
+      "gatewaySignature": "promo_code_applied",
+      "startDate": "2026-11-29T14:55:22.388Z",
+      "endDate": "2026-12-29T14:55:22.388Z",
+      "renewalDate": "2026-12-29T14:55:22.388Z",
+      "isActive": true,
+      "updatedAt": "2026-11-29T14:55:22.391Z",
+      "_id": "0f0cfde2007808a0eb0d7cf4",
+      "id": "0f0cfde2007808a0eb0d7cf4",
+      "createdAt": "2026-11-29T14:55:22.391Z"
+    },
+    {
+      "id": "sub_7d0c3272ad1e708f",
+      "_id": "sub_7d0c3272ad1e708f",
+      "userId": "usr_demo",
+      "planId": "starter",
+      "planName": "Starter Plan",
+      "billingCycle": "monthly",
+      "amount": 99,
+      "amountPaise": 9900,
+      "currency": "INR",
+      "paymentStatus": "pending",
+      "gateway": "razorpay_test_sandbox",
+      "gatewayOrderId": "order_test_acc714f2925b7b67",
+      "createdAt": "2026-11-29T14:55:38.188Z"
     }
   ],
   "dailyUsage": [
@@ -2918,7 +3399,410 @@
       "_id": "8703e78f040825908353e50d",
       "id": "8703e78f040825908353e50d",
       "createdAt": "2026-11-29T14:37:26.791Z"
+    },
+    {
+      "userId": "usr_pro_vip_2026",
+      "dateKey": "2026-11-29",
+      "mockTestsUsed": 1,
+      "aiQueriesUsed": 0,
+      "interviewSessionsUsed": 0,
+      "attemptIds": [
+        "att_76e676235d33bd8e"
+      ],
+      "activeAttemptId": null,
+      "_id": "51b8b5328d60917134b60f7f",
+      "id": "51b8b5328d60917134b60f7f",
+      "createdAt": "2026-11-29T14:57:27.438Z",
+      "updatedAt": "2026-11-29T14:57:40.996Z"
     }
   ],
-  "performanceReports": []
+  "performanceReports": [],
+  "examPatterns": [
+    {
+      "id": "pattern_gate_cse",
+      "examId": "exam_gate_cs",
+      "name": "GATE Computer Science & Information Technology (CS)",
+      "shortCode": "GATE CSE",
+      "category": "entrance",
+      "year": "2026/2027",
+      "durationMinutes": 180,
+      "totalQuestions": 65,
+      "totalMarks": 100,
+      "hasSectionalTimer": false,
+      "markingRules": {
+        "mcq1MarkWrong": -0.333,
+        "mcq2MarkWrong": -0.667,
+        "msqWrong": 0,
+        "natWrong": 0,
+        "unattempted": 0
+      },
+      "sections": [
+        {
+          "id": "ga",
+          "name": "General Aptitude (GA)",
+          "totalQuestions": 10,
+          "totalMarks": 15,
+          "breakdown": [
+            {
+              "marksPerQuestion": 1,
+              "count": 5,
+              "totalMarks": 5,
+              "types": [
+                "MCQ",
+                "NAT"
+              ]
+            },
+            {
+              "marksPerQuestion": 2,
+              "count": 5,
+              "totalMarks": 10,
+              "types": [
+                "MCQ",
+                "NAT"
+              ]
+            }
+          ],
+          "syllabus": [
+            "Verbal Ability",
+            "Quantitative Aptitude",
+            "Analytical Aptitude",
+            "Spatial Aptitude"
+          ]
+        },
+        {
+          "id": "cs_it",
+          "name": "Computer Science & IT (CS)",
+          "totalQuestions": 55,
+          "totalMarks": 85,
+          "breakdown": [
+            {
+              "marksPerQuestion": 1,
+              "count": 25,
+              "totalMarks": 25,
+              "types": [
+                "MCQ",
+                "MSQ",
+                "NAT"
+              ]
+            },
+            {
+              "marksPerQuestion": 2,
+              "count": 30,
+              "totalMarks": 60,
+              "types": [
+                "MCQ",
+                "MSQ",
+                "NAT"
+              ]
+            }
+          ],
+          "syllabus": [
+            "Engineering Mathematics & Discrete Math",
+            "Digital Logic",
+            "Computer Organization and Architecture",
+            "Programming and Data Structures",
+            "Algorithms",
+            "Theory of Computation",
+            "Compiler Design",
+            "Operating Systems",
+            "Databases (DBMS)",
+            "Computer Networks"
+          ]
+        }
+      ],
+      "questionTypeSpecs": {
+        "MCQ": {
+          "description": "Multiple Choice Questions with single correct option out of 4. Negative marking of 1/3 for 1-mark and 2/3 for 2-mark applies.",
+          "hasNegative": true
+        },
+        "MSQ": {
+          "description": "Multiple Select Questions with one or more correct options. Full marks only if all correct options are selected without any wrong option. No negative marking.",
+          "hasNegative": false
+        },
+        "NAT": {
+          "description": "Numerical Answer Type questions where candidate types a decimal or integer value. No options displayed. No negative marking.",
+          "hasNegative": false
+        }
+      },
+      "instructions": [
+        "The exam duration is exactly 180 minutes (3 Hours). The countdown timer on top right will start when you click 'Start Examination'.",
+        "Total 65 questions carrying a maximum of 100 marks.",
+        "Section 1: General Aptitude contains 10 questions (Q1–Q5 carry 1 mark each; Q6–Q10 carry 2 marks each). Total 15 marks.",
+        "Section 2: Technical Computer Science & IT contains 55 questions (Q11–Q35 carry 1 mark each; Q36–Q65 carry 2 marks each). Total 85 marks.",
+        "Negative marking applies ONLY to Multiple Choice Questions (MCQ): 0.33 mark is deducted for wrong 1-mark MCQs, and 0.67 mark is deducted for wrong 2-mark MCQs.",
+        "Multiple Select Questions (MSQ) and Numerical Answer Type (NAT) carry NO negative marking.",
+        "You can navigate freely between sections and questions at any time.",
+        "Selected answers are saved automatically. In case of page refresh, your answers and remaining time are preserved from the server."
+      ]
+    },
+    {
+      "id": "pattern_jee_adv",
+      "examId": "exam_jee_adv",
+      "name": "JEE Advanced – Paper 1",
+      "shortCode": "JEE Advanced",
+      "category": "entrance",
+      "year": "2026",
+      "durationMinutes": 180,
+      "totalQuestions": 54,
+      "totalMarks": 180,
+      "hasSectionalTimer": false,
+      "markingRules": {
+        "mcqWrong": -1,
+        "unattempted": 0
+      },
+      "sections": [
+        {
+          "id": "physics",
+          "name": "Physics",
+          "totalQuestions": 18,
+          "totalMarks": 60,
+          "syllabus": [
+            "Mechanics",
+            "Electrodynamics",
+            "Optics",
+            "Modern Physics"
+          ]
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "totalQuestions": 18,
+          "totalMarks": 60,
+          "syllabus": [
+            "Physical Chemistry",
+            "Organic Chemistry",
+            "Inorganic Chemistry"
+          ]
+        },
+        {
+          "id": "mathematics",
+          "name": "Mathematics",
+          "totalQuestions": 18,
+          "totalMarks": 60,
+          "syllabus": [
+            "Calculus",
+            "Algebra",
+            "Coordinate Geometry",
+            "Vectors & 3D"
+          ]
+        }
+      ],
+      "questionTypeSpecs": {
+        "MCQ": {
+          "description": "Single Choice Correct (+3 for correct, -1 for incorrect)",
+          "hasNegative": true
+        },
+        "MSQ": {
+          "description": "One or more correct (+4 for all correct, partial marking, -2 for incorrect)",
+          "hasNegative": true
+        },
+        "NAT": {
+          "description": "Non-negative integer answer (+3 for correct, 0 for incorrect)",
+          "hasNegative": false
+        }
+      },
+      "instructions": [
+        "Total 54 questions divided equally into 3 subjects: Physics, Chemistry, and Mathematics (18 questions each).",
+        "Each subject has 3 sections: Section 1 (Single Correct), Section 2 (One or More Correct), Section 3 (Numerical Values).",
+        "Calculators and electronic devices are strictly prohibited."
+      ]
+    },
+    {
+      "id": "pattern_neet_ug",
+      "examId": "exam_neet_ug",
+      "name": "NEET UG (National Eligibility cum Entrance Test)",
+      "shortCode": "NEET UG",
+      "category": "medical",
+      "year": "2026",
+      "durationMinutes": 200,
+      "totalQuestions": 180,
+      "totalMarks": 720,
+      "hasSectionalTimer": false,
+      "markingRules": {
+        "mcqWrong": -1,
+        "unattempted": 0
+      },
+      "sections": [
+        {
+          "id": "physics",
+          "name": "Physics",
+          "totalQuestions": 45,
+          "totalMarks": 180
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "totalQuestions": 45,
+          "totalMarks": 180
+        },
+        {
+          "id": "botany",
+          "name": "Botany",
+          "totalQuestions": 45,
+          "totalMarks": 180
+        },
+        {
+          "id": "zoology",
+          "name": "Zoology",
+          "totalQuestions": 45,
+          "totalMarks": 180
+        }
+      ],
+      "questionTypeSpecs": {
+        "MCQ": {
+          "description": "+4 for correct, -1 for incorrect, 0 for unattempted.",
+          "hasNegative": true
+        }
+      },
+      "instructions": [
+        "Total 180 questions (45 each from Physics, Chemistry, Botany, and Zoology).",
+        "Each correct answer earns 4 marks. For each incorrect response, 1 mark will be deducted.",
+        "Total exam duration is 200 minutes (3 hours 20 minutes)."
+      ]
+    },
+    {
+      "id": "pattern_cat",
+      "examId": "exam_cat",
+      "name": "Common Admission Test (CAT)",
+      "shortCode": "CAT",
+      "category": "management",
+      "year": "2026",
+      "durationMinutes": 120,
+      "totalQuestions": 66,
+      "totalMarks": 198,
+      "hasSectionalTimer": true,
+      "sectionalDurationMinutes": 40,
+      "markingRules": {
+        "mcqWrong": -1,
+        "titaWrong": 0,
+        "unattempted": 0
+      },
+      "sections": [
+        {
+          "id": "varc",
+          "name": "Verbal Ability & Reading Comprehension (VARC)",
+          "totalQuestions": 24,
+          "totalMarks": 72,
+          "durationMinutes": 40
+        },
+        {
+          "id": "dilr",
+          "name": "Data Interpretation & Logical Reasoning (DILR)",
+          "totalQuestions": 20,
+          "totalMarks": 60,
+          "durationMinutes": 40
+        },
+        {
+          "id": "qa",
+          "name": "Quantitative Ability (QA)",
+          "totalQuestions": 22,
+          "totalMarks": 66,
+          "durationMinutes": 40
+        }
+      ],
+      "questionTypeSpecs": {
+        "MCQ": {
+          "description": "+3 for correct, -1 for wrong choice.",
+          "hasNegative": true
+        },
+        "NAT": {
+          "description": "Type In The Answer (TITA): +3 for correct, 0 for wrong choice.",
+          "hasNegative": false
+        }
+      },
+      "instructions": [
+        "Exam consists of 3 mandatory sections with a fixed sectional time limit of 40 minutes each.",
+        "Candidates cannot switch between sections until the 40-minute timer for the current section expires.",
+        "On-screen basic scientific calculator is available during the exam."
+      ]
+    },
+    {
+      "id": "pattern_upsc_prelims",
+      "examId": "exam_upsc_prelims",
+      "name": "UPSC Civil Services Preliminary Examination – GS Paper 1",
+      "shortCode": "UPSC GS 1",
+      "category": "government",
+      "year": "2026",
+      "durationMinutes": 120,
+      "totalQuestions": 100,
+      "totalMarks": 200,
+      "hasSectionalTimer": false,
+      "markingRules": {
+        "mcqWrong": -0.66,
+        "unattempted": 0
+      },
+      "sections": [
+        {
+          "id": "gs",
+          "name": "General Studies Paper 1",
+          "totalQuestions": 100,
+          "totalMarks": 200
+        }
+      ],
+      "questionTypeSpecs": {
+        "MCQ": {
+          "description": "+2 for correct, -0.66 (1/3rd) for wrong answer.",
+          "hasNegative": true
+        }
+      },
+      "instructions": [
+        "Paper carries 100 objective questions totaling 200 marks.",
+        "Each correct answer is awarded 2 marks.",
+        "1/3rd mark (0.66) is deducted for each incorrect answer."
+      ]
+    },
+    {
+      "id": "pattern_ssc_cgl",
+      "examId": "exam_ssc_cgl",
+      "name": "SSC CGL (Combined Graduate Level) – Tier 1",
+      "shortCode": "SSC CGL Tier 1",
+      "category": "government",
+      "year": "2026",
+      "durationMinutes": 60,
+      "totalQuestions": 100,
+      "totalMarks": 200,
+      "hasSectionalTimer": false,
+      "markingRules": {
+        "mcqWrong": -0.5,
+        "unattempted": 0
+      },
+      "sections": [
+        {
+          "id": "gi_reasoning",
+          "name": "General Intelligence & Reasoning",
+          "totalQuestions": 25,
+          "totalMarks": 50
+        },
+        {
+          "id": "ga",
+          "name": "General Awareness",
+          "totalQuestions": 25,
+          "totalMarks": 50
+        },
+        {
+          "id": "qa",
+          "name": "Quantitative Aptitude",
+          "totalQuestions": 25,
+          "totalMarks": 50
+        },
+        {
+          "id": "eng",
+          "name": "English Comprehension",
+          "totalQuestions": 25,
+          "totalMarks": 50
+        }
+      ],
+      "questionTypeSpecs": {
+        "MCQ": {
+          "description": "+2 for correct, -0.50 for wrong answer.",
+          "hasNegative": true
+        }
+      },
+      "instructions": [
+        "Total 100 questions of 2 marks each across 4 sections. Total marks: 200.",
+        "Negative marking of 0.50 marks for each wrong answer.",
+        "Total exam duration is 60 minutes."
+      ]
+    }
+  ]
 }

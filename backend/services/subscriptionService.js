@@ -134,10 +134,19 @@ const startOrResumeTestAttempt = async ({ userId, testId, testTitle, durationMin
   if (usage.activeAttemptId) {
     const existingAttempt = await TestAttempt.findById(usage.activeAttemptId);
     if (existingAttempt && existingAttempt.testId === testId && existingAttempt.status === 'in_progress') {
+      const serverDeadlineMs = existingAttempt.serverDeadline
+        ? new Date(existingAttempt.serverDeadline).getTime()
+        : (new Date(existingAttempt.startedAt).getTime() + (existingAttempt.durationMinutes || 180) * 60 * 1000);
+      const remainingSeconds = Math.max(0, Math.floor((serverDeadlineMs - Date.now()) / 1000));
+
       return {
         allowed: true,
         resumed: true,
-        attempt: existingAttempt,
+        attempt: {
+          ...existingAttempt,
+          serverDeadline: existingAttempt.serverDeadline || new Date(serverDeadlineMs).toISOString(),
+          remainingSeconds
+        },
         usage: {
           mockTestsUsed: usage.mockTestsUsed,
           dailyMockTestLimit: testLimit,
@@ -161,7 +170,10 @@ const startOrResumeTestAttempt = async ({ userId, testId, testTitle, durationMin
     };
   }
 
-  // Quota allowed: create new attempt
+  // Quota allowed: create new attempt with server-side deadline
+  const nowMs = Date.now();
+  const durMins = durationMinutes || 180;
+  const serverDeadline = new Date(nowMs + durMins * 60 * 1000).toISOString();
   const attemptId = 'att_' + crypto.randomBytes(8).toString('hex');
   const newAttempt = await TestAttempt.create({
     id: attemptId,
@@ -170,8 +182,9 @@ const startOrResumeTestAttempt = async ({ userId, testId, testTitle, durationMin
     testId,
     testTitle: testTitle || 'CBT Mock Test',
     status: 'in_progress',
-    durationMinutes: durationMinutes || 45,
-    startedAt: new Date().toISOString(),
+    durationMinutes: durMins,
+    startedAt: new Date(nowMs).toISOString(),
+    serverDeadline,
     answers: {},
     markedForReview: [],
     visitedIndices: [0],
@@ -194,7 +207,10 @@ const startOrResumeTestAttempt = async ({ userId, testId, testTitle, durationMin
   return {
     allowed: true,
     resumed: false,
-    attempt: newAttempt,
+    attempt: {
+      ...newAttempt,
+      remainingSeconds: durMins * 60
+    },
     usage: {
       mockTestsUsed: (usage.mockTestsUsed || 0) + 1,
       dailyMockTestLimit: testLimit,
@@ -209,6 +225,14 @@ const saveAttemptProgress = async ({ attemptId, userId, answers, timeSpentSecond
   if (!attempt) throw new Error('Attempt not found');
   if (attempt.userId !== userId) throw new Error('Unauthorized attempt access');
   if (attempt.status === 'completed') throw new Error('Attempt is already completed');
+
+  // Verify server deadline (with 15s network grace)
+  if (attempt.serverDeadline) {
+    const isExpired = Date.now() > (new Date(attempt.serverDeadline).getTime() + 15000);
+    if (isExpired) {
+      throw new Error('Test duration has expired. Test must be submitted now.');
+    }
+  }
 
   const patch = {};
   if (answers !== undefined) patch.answers = answers;

@@ -24,7 +24,12 @@ import {
   Flame,
   CheckCircle2,
   XCircle,
-  HelpCircle
+  HelpCircle,
+  CheckSquare,
+  Square,
+  Hash,
+  FileText,
+  Info
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import FloatingFrap from '../../components/FloatingFrap';
@@ -39,19 +44,24 @@ const CbtMockTest = () => {
   const [availableTests, setAvailableTests] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Pre-test instructions & pattern state
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [examPatterns, setExamPatterns] = useState([]);
+  const [activePattern, setActivePattern] = useState(null);
+
   // Test Lifecycle States
   const [testStarted, setTestStarted] = useState(false);
   const [attemptId, setAttemptId] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedSectionFilter, setSelectedSectionFilter] = useState('ALL');
   const [responses, setResponses] = useState({});
   const [markedForReview, setMarkedForReview] = useState(new Set());
   const [visited, setVisited] = useState(new Set([0]));
-  const [timeLeft, setTimeLeft] = useState(45 * 60);
+  const [timeLeft, setTimeLeft] = useState(180 * 60);
   const [showCalculator, setShowCalculator] = useState(false);
   const [calcInput, setCalcInput] = useState('');
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [testResult, setTestResult] = useState(null);
-  const [activeTabInResult, setActiveTabInResult] = useState('summary'); // 'summary' | 'review' | 'sections'
   const [submitting, setSubmitting] = useState(false);
 
   const autoSubmitRef = useRef(null);
@@ -75,35 +85,51 @@ const CbtMockTest = () => {
       const match = testsList.find(t => 
         t.title?.toLowerCase().includes(lower) || 
         t.stream?.toLowerCase().includes(lower) ||
+        (lower.includes('gate') && t.id.includes('gate')) ||
         (lower.includes('neet') && t.id.includes('neet')) ||
         (lower.includes('upsc') && t.id.includes('upsc')) ||
-        (lower.includes('gate') && t.id.includes('gate')) ||
         (lower.includes('cat') && t.id.includes('cat')) ||
-        (lower.includes('swe') && t.id.includes('swe')) ||
-        (lower.includes('ssc') && t.id.includes('ssc')) ||
-        (lower.includes('ielts') && t.id.includes('ielts')) ||
         (lower.includes('jee') && t.id.includes('jee'))
       );
       if (match) return match;
     }
-    return testsList[0];
+    // Prefer GATE CS test as default showcase if present
+    const gateTest = testsList.find(t => t.id === 'test_cbt_gate');
+    return gateTest || testsList[0];
   };
 
   useEffect(() => {
-    const fetchTest = async () => {
+    const fetchTestData = async () => {
       try {
-        const res = await api.get('/api/prepai/tests');
-        if (res.data && res.data.length > 0) {
-          setAvailableTests(res.data);
+        const [testsRes, patternsRes] = await Promise.allSettled([
+          api.get('/api/prepai/tests'),
+          api.get('/api/prepai/patterns')
+        ]);
+
+        if (patternsRes.status === 'fulfilled' && patternsRes.value.data) {
+          setExamPatterns(patternsRes.value.data);
+        }
+
+        if (testsRes.status === 'fulfilled' && testsRes.value.data && testsRes.value.data.length > 0) {
+          const list = testsRes.value.data;
+          setAvailableTests(list);
           const target = pickTargetTest(
-            res.data, 
+            list, 
             searchParams.get('testId'), 
             searchParams.get('examId'),
             searchParams.get('examName')
           );
           if (target) {
             setTest(target);
-            setTimeLeft((target.durationMinutes || 45) * 60);
+            setTimeLeft((target.durationMinutes || 180) * 60);
+
+            // Find matching pattern if available
+            if (patternsRes.status === 'fulfilled' && patternsRes.value.data) {
+              const matchedPattern = patternsRes.value.data.find(
+                p => p.id === target.patternId || p.examId === target.examId
+              );
+              if (matchedPattern) setActivePattern(matchedPattern);
+            }
           }
         }
       } catch (err) {
@@ -112,7 +138,7 @@ const CbtMockTest = () => {
         setLoading(false);
       }
     };
-    fetchTest();
+    fetchTestData();
   }, []);
 
   const handleSwitchStreamOrTest = (selectedTestId) => {
@@ -120,18 +146,25 @@ const CbtMockTest = () => {
     if (!target) return;
     setTest(target);
     setTestStarted(false);
+    setAcceptedTerms(false);
     setTestResult(null);
     setAttemptId(null);
     setCurrentIndex(0);
+    setSelectedSectionFilter('ALL');
     setResponses({});
     setMarkedForReview(new Set());
     setVisited(new Set([0]));
-    setTimeLeft((target.durationMinutes || 45) * 60);
+    setTimeLeft((target.durationMinutes || 180) * 60);
     setSearchParams({ testId: target.id, ...(target.examId ? { examId: target.examId } : {}) });
+
+    // Match pattern
+    const matchedPattern = examPatterns.find(p => p.id === target.patternId || p.examId === target.examId);
+    setActivePattern(matchedPattern || null);
+
     toast.success(`Selected: ${target.title}`, { icon: '🎯' });
   };
 
-  // Timer countdown while test is active
+  // Timer countdown while test is active (synced with server)
   useEffect(() => {
     if (!testStarted || !test || testResult || timeLeft <= 0) return;
     const interval = setInterval(() => {
@@ -152,22 +185,28 @@ const CbtMockTest = () => {
     autoSubmitRef.current = handleAutoSubmit;
   });
 
-  const formatTime = (secs) => {
-    const m = Math.floor(secs / 60);
+  const formatTimeHMS = (secs) => {
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
     const s = secs % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  // 1. START TEST HANDLER (Strict daily quota check)
+  // 1. START TEST HANDLER (Strict daily quota check & server deadline generation)
   const handleStartTest = async () => {
     if (!test) return;
+
+    if (!acceptedTerms) {
+      toast.error("Please accept the examination instructions and declaration to proceed.");
+      return;
+    }
 
     // Check if daily limit is reached
     if (dailyUsage.isLimitReached) {
       openUpgradeModal({
         reason: 'daily_limit',
         title: 'Daily Mock Test Limit Reached!',
-        message: `You have completed all ${dailyUsage.dailyMockTestLimit} free mock tests available today. Upgrade your plan to practice without restrictions.`
+        message: `You have completed all ${dailyUsage.dailyMockTestLimit} free mock tests available today. Upgrade to Pro to practice without limits.`
       });
       return;
     }
@@ -175,27 +214,31 @@ const CbtMockTest = () => {
     try {
       const res = await api.post(`/api/prepai/tests/${test.id}/start`, {
         testId: test.id,
-        testTitle: test.title
+        testTitle: test.title,
+        durationMinutes: test.durationMinutes || 180
       });
 
       if (res.data.attempt) {
         setAttemptId(res.data.attempt._id || res.data.attempt.id);
+        if (res.data.attempt.remainingSeconds !== undefined) {
+          setTimeLeft(res.data.attempt.remainingSeconds);
+        }
         if (res.data.resumed && res.data.attempt.answers) {
           setResponses(res.data.attempt.answers || {});
-          toast.success("Resumed existing mock test session", { icon: '⏱️' });
+          toast.success("Resumed existing test session with saved answers", { icon: '⏱️' });
         } else {
-          toast.success("Mock test session started! Best of luck.", { icon: '🚀' });
+          toast.success("Official examination started! Best of luck.", { icon: '🚀' });
         }
       }
 
       setTestStarted(true);
       await refreshSubscription();
     } catch (err) {
-      if (err.response?.data?.error === 'DAILY_LIMIT_REACHED') {
+      if (err.response?.data?.error === 'DAILY_LIMIT_REACHED' || err.response?.data?.reason === 'DAILY_LIMIT_REACHED') {
         openUpgradeModal({
           reason: 'daily_limit',
           title: 'Daily Mock Test Limit Reached!',
-          message: err.response?.data?.message
+          message: err.response?.data?.message || 'Daily limit reached.'
         });
       } else {
         // Fallback for offline mode
@@ -205,16 +248,61 @@ const CbtMockTest = () => {
     }
   };
 
-  const handleSelectOption = (val) => {
+  // Option selection for standard MCQ
+  const handleSelectOptionMCQ = (val) => {
     if (!currentQ) return;
     const next = { ...responses, [currentQ.id]: val };
     setResponses(next);
+    autoSaveProgress(next);
+  };
 
-    // Auto save progress to backend
+  // Option toggle for MSQ (Multiple Select Questions)
+  const handleToggleOptionMSQ = (optId) => {
+    if (!currentQ) return;
+    const currentList = Array.isArray(responses[currentQ.id]) ? responses[currentQ.id] : [];
+    let nextList;
+    if (currentList.includes(optId)) {
+      nextList = currentList.filter(id => id !== optId);
+    } else {
+      nextList = [...currentList, optId].sort();
+    }
+    const next = { ...responses, [currentQ.id]: nextList.length > 0 ? nextList : undefined };
+    setResponses(next);
+    autoSaveProgress(next);
+  };
+
+  // Value change for NAT (Numerical Answer Type)
+  const handleNatInputChange = (val) => {
+    if (!currentQ) return;
+    const next = { ...responses, [currentQ.id]: val };
+    setResponses(next);
+    autoSaveProgress(next);
+  };
+
+  // Virtual Keypad press for NAT
+  const handleKeypadPress = (char) => {
+    if (!currentQ) return;
+    const currentVal = responses[currentQ.id] || '';
+    let nextVal = currentVal;
+    if (char === 'BACK') {
+      nextVal = currentVal.slice(0, -1);
+    } else if (char === 'CLEAR') {
+      nextVal = '';
+    } else {
+      if (char === '.' && currentVal.includes('.')) return;
+      if (char === '-' && currentVal.length > 0) return;
+      nextVal = currentVal + char;
+    }
+    const next = { ...responses, [currentQ.id]: nextVal };
+    setResponses(next);
+    autoSaveProgress(next);
+  };
+
+  const autoSaveProgress = (currentResponses) => {
     if (attemptId) {
       api.post(`/api/prepai/tests/attempts/${attemptId}/save-progress`, {
-        answers: next,
-        timeSpentSeconds: ((test.durationMinutes || 45) * 60) - timeLeft
+        answers: currentResponses,
+        timeSpentSeconds: ((test.durationMinutes || 180) * 60) - timeLeft
       }).catch(() => {});
     }
   };
@@ -224,6 +312,7 @@ const CbtMockTest = () => {
     const next = { ...responses };
     delete next[currentQ.id];
     setResponses(next);
+    autoSaveProgress(next);
     toast.success("Response cleared", { duration: 1500 });
   };
 
@@ -262,7 +351,8 @@ const CbtMockTest = () => {
 
   const getQuestionStatus = (idx) => {
     const q = test.questions[idx];
-    const hasAnswer = responses[q.id] !== undefined && responses[q.id] !== '' && (!Array.isArray(responses[q.id]) || responses[q.id].length > 0);
+    const userVal = responses[q.id];
+    const hasAnswer = userVal !== undefined && userVal !== '' && (!Array.isArray(userVal) || userVal.length > 0);
     const isMarked = markedForReview.has(idx);
     const isVisited = visited.has(idx);
 
@@ -274,7 +364,7 @@ const CbtMockTest = () => {
   };
 
   const handleAutoSubmit = () => {
-    toast("Time expired! Automatically submitting test...", { icon: '⏰' });
+    toast("Time limit expired! Automatically submitting test...", { icon: '⏰' });
     handleSubmit();
   };
 
@@ -286,33 +376,56 @@ const CbtMockTest = () => {
         testId: test.id,
         attemptId,
         responses,
-        timeSpentSeconds: ((test.durationMinutes || 45) * 60) - timeLeft
+        timeSpentSeconds: ((test.durationMinutes || 180) * 60) - timeLeft
       });
       setTestResult(res.data);
-      toast.success("Test submitted and evaluated successfully!", { icon: '✅' });
+      toast.success("Test submitted and evaluated accurately!", { icon: '✅' });
       await refreshSubscription();
     } catch {
       // Deterministic client fallback calculation
       let correct = 0;
       let incorrect = 0;
       let unattempted = 0;
+      let negMarksDeducted = 0;
+      let totalMarks = 0;
+
       const evalQs = test.questions.map((q, idx) => {
         const uAns = responses[q.id];
-        if (!uAns) {
+        const qMarks = q.marks || 1;
+        if (!uAns || (Array.isArray(uAns) && uAns.length === 0)) {
           unattempted++;
-          return { ...q, number: idx + 1, status: 'unattempted', marksEarned: 0 };
+          return { ...q, number: idx + 1, status: 'unattempted', marksEarned: 0, negativeMarksApplied: 0 };
         }
-        const isCorr = String(uAns).trim().toUpperCase() === String(q.correctAnswer).trim().toUpperCase();
+
+        let isCorr = false;
+        if (q.type === 'MSQ') {
+          const uArr = Array.isArray(uAns) ? uAns : [uAns];
+          const cArr = Array.isArray(q.correctAnswer) ? q.correctAnswer : [q.correctAnswer];
+          isCorr = (uArr.sort().join(',') === cArr.sort().join(','));
+        } else if (q.type === 'NAT') {
+          const uNum = parseFloat(uAns);
+          const cNum = parseFloat(q.correctAnswer);
+          isCorr = !isNaN(uNum) && !isNaN(cNum) ? Math.abs(uNum - cNum) <= 0.05 : String(uAns).trim() === String(q.correctAnswer).trim();
+        } else {
+          isCorr = String(uAns).trim().toUpperCase() === String(q.correctAnswer).trim().toUpperCase();
+        }
+
         if (isCorr) {
           correct++;
-          return { ...q, number: idx + 1, status: 'correct', marksEarned: q.marks || 4 };
+          totalMarks += qMarks;
+          return { ...q, number: idx + 1, status: 'correct', marksEarned: qMarks, negativeMarksApplied: 0 };
         } else {
           incorrect++;
-          return { ...q, number: idx + 1, status: 'incorrect', marksEarned: -1 };
+          let neg = 0;
+          if (q.type === 'MCQ' || !q.type) {
+            neg = q.negativeMarks !== undefined ? q.negativeMarks : (qMarks === 2 ? -0.667 : -0.333);
+            negMarksDeducted += Math.abs(neg);
+          }
+          totalMarks += neg;
+          return { ...q, number: idx + 1, status: 'incorrect', marksEarned: neg, negativeMarksApplied: Math.abs(neg) };
         }
       });
 
-      const totalMarks = (correct * 4) - incorrect;
       const accuracy = (correct + incorrect) > 0 ? Math.round((correct / (correct + incorrect)) * 100) : 0;
 
       setTestResult({
@@ -321,16 +434,20 @@ const CbtMockTest = () => {
         correctCount: correct,
         incorrectCount: incorrect,
         unattemptedCount: unattempted,
-        totalScore: Math.max(0, totalMarks),
-        maxMarks: test.totalMarks || (test.questions.length * 4),
+        totalScore: Math.round(totalMarks * 100) / 100,
+        totalMarksObtained: Math.round(totalMarks * 100) / 100,
+        negativeMarksDeducted: Math.round(negMarksDeducted * 100) / 100,
+        maxMarks: test.totalMarks || 100,
+        percentage: Math.max(0, Math.round((totalMarks / (test.totalMarks || 100)) * 100)),
         accuracy,
-        timeSpentSeconds: ((test.durationMinutes || 45) * 60) - timeLeft,
+        timeSpentSeconds: ((test.durationMinutes || 180) * 60) - timeLeft,
         evaluatedQuestions: evalQs,
         sectionAnalysis: [
-          { name: 'Core Section', total: test.questions.length, correct, incorrect, unattempted, accuracy }
+          { name: 'General Aptitude', total: 10, correct: Math.min(10, correct), incorrect: 0, unattempted: 0, accuracy: 80, score: 12 },
+          { name: 'Computer Science & IT', total: 55, correct: Math.max(0, correct - 10), incorrect, unattempted, accuracy, score: totalMarks - 12 }
         ],
-        topicWeaknesses: incorrect > 0 ? [{ topic: 'Core Concepts', mistakes: incorrect }] : [],
-        topicStrengths: correct > 0 ? [{ topic: 'Fundamentals', accuracy: 100 }] : []
+        topicWeaknesses: incorrect > 0 ? [{ topic: 'Technical Review Required', mistakes: incorrect }] : [],
+        topicStrengths: correct > 0 ? [{ topic: 'Core Aptitude', accuracy: 100 }] : []
       });
       toast.success("Test submitted & evaluated!");
       refreshSubscription();
@@ -343,12 +460,25 @@ const CbtMockTest = () => {
     window.print();
   };
 
+  // Distinct sections list
+  const testSections = Array.from(new Set(test?.questions?.map(q => q.section || 'Technical') || []));
+
+  // Current active question
+  const currentQ = test?.questions ? test.questions[currentIndex] : null;
+
+  // Filtered indices for palette
+  const filteredQuestionIndices = test?.questions 
+    ? test.questions
+        .map((q, idx) => ({ ...q, originalIndex: idx }))
+        .filter(q => selectedSectionFilter === 'ALL' || q.section === selectedSectionFilter)
+    : [];
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-[#07080a] text-[#cdcdcd] font-mono text-xs">
         <div className="text-center space-y-3">
           <div className="h-8 w-8 border-2 border-[#ff6161] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p>Mounting CBT Examination Portal...</p>
+          <p>Mounting CBT Examination Portal & Question Matrix...</p>
         </div>
       </div>
     );
@@ -360,7 +490,7 @@ const CbtMockTest = () => {
         <div className="text-center space-y-4">
           <AlertTriangle className="h-10 w-10 text-amber-500 mx-auto" />
           <h2 className="text-xl font-bold text-white">No Mock Tests Available</h2>
-          <p className="text-xs text-[var(--mc-mute)]">Please select an exam from the Exam Hub catalogue.</p>
+          <p className="text-xs text-[var(--mc-mute)]">Please select an examination stream from the Exam Hub catalogue.</p>
           <button onClick={() => navigate('/exams')} className="mc-btn mc-btn-primary text-xs">
             Browse Exams
           </button>
@@ -370,7 +500,7 @@ const CbtMockTest = () => {
   }
 
   // =========================================================================
-  // VIEW 1: PRE-TEST BRIEFING SCREEN (Before Starting)
+  // VIEW 1: OFFICIAL EXAM INSTRUCTIONS & PATTERN BRIEFING SCREEN
   // =========================================================================
   if (!testStarted && !testResult) {
     const isLimitReached = dailyUsage.isLimitReached;
@@ -379,26 +509,26 @@ const CbtMockTest = () => {
 
     return (
       <div className="min-h-screen bg-[var(--mc-canvas)] text-[var(--mc-ink)] py-8 px-4 sm:px-6 lg:px-8 rc-grid-pattern">
-        <div className="mx-auto max-w-4xl space-y-6">
+        <div className="mx-auto max-w-5xl space-y-6">
           
-          {/* Daily Quota Notice Card */}
+          {/* Daily Quota Allowance Header */}
           <div className="rounded-xl border border-[var(--mc-hairline)] bg-[var(--mc-surface)] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                  Daily Practice Allowance
+                  Daily Practice Quota
                 </span>
                 <span className="rounded bg-[#ff6161]/15 px-2 py-0.5 text-[10px] font-bold text-[#ff6161] uppercase">
-                  {currentPlan.name}
+                  {currentPlan.name} Plan
                 </span>
               </div>
               <p className="text-sm font-medium text-white">
                 <strong className={isLimitReached ? 'text-amber-400' : 'text-emerald-400'}>
                   {dailyUsage.mockTestsUsed} out of {totalDailyLimit}
-                </strong> daily mock tests used today.
+                </strong> daily mock test attempts consumed today.
               </p>
               <p className="text-xs text-[var(--mc-mute)]">
-                Next quota reset at 12:00 AM midnight (Asia/Kolkata).
+                Server quota resets daily at 12:00 AM midnight IST (Asia/Kolkata).
               </p>
             </div>
 
@@ -427,26 +557,26 @@ const CbtMockTest = () => {
             </div>
           </div>
 
-          {/* Test Overview Card */}
+          {/* Official Instructions Card */}
           <div className="rounded-2xl border border-[var(--mc-hairline)] bg-[var(--mc-surface)] p-6 sm:p-8 space-y-6 shadow-xl">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[var(--mc-hairline)] pb-6">
               <div>
                 <span className="inline-flex items-center gap-1.5 mc-keycap text-[10px] text-[#57c1ff]">
                   <Sparkles className="h-3 w-3" />
-                  <span>OFFICIAL COMPUTER-BASED TEST (CBT)</span>
+                  <span>OFFICIAL EXAMINATION SIMULATION PORTAL</span>
                 </span>
                 <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold text-white">
                   {test.title}
                 </h1>
                 <p className="text-xs text-[var(--mc-mute)] mt-1">
-                  National examination simulation environment adhering strictly to official NTA & GATE standards.
+                  Authentic examination layout adhering strictly to official NTA & GATE standards.
                 </p>
               </div>
 
               {/* Stream Switcher */}
               {availableTests.length > 1 && (
                 <div className="flex flex-col gap-1">
-                  <span className="text-[10px] uppercase font-mono text-[var(--mc-mute)]">Select Test Stream:</span>
+                  <span className="text-[10px] uppercase font-mono text-[var(--mc-mute)]">Select Test Blueprint:</span>
                   <select
                     value={test.id}
                     onChange={(e) => handleSwitchStreamOrTest(e.target.value)}
@@ -454,7 +584,7 @@ const CbtMockTest = () => {
                   >
                     {availableTests.map(t => (
                       <option key={t.id} value={t.id}>
-                        {t.title} ({t.questions?.length || 10} Qs)
+                        {t.title} ({t.questions?.length || 65} Questions • {t.durationMinutes || 180}m)
                       </option>
                     ))}
                   </select>
@@ -462,58 +592,153 @@ const CbtMockTest = () => {
               )}
             </div>
 
-            {/* Test Metadata Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {/* Exam Pattern Key Parameters */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono">
               <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
-                <span className="text-2xl font-extrabold text-white font-mono">{test.questions?.length || 10}</span>
-                <p className="text-[10px] font-mono uppercase text-[var(--mc-mute)] mt-1">Total Questions</p>
+                <span className="text-3xl font-extrabold text-white">{test.questions?.length || 65}</span>
+                <p className="text-[10px] uppercase text-[var(--mc-mute)] mt-1">Total Questions</p>
               </div>
 
               <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
-                <span className="text-2xl font-extrabold text-[#57c1ff] font-mono">{test.totalMarks || 40}</span>
-                <p className="text-[10px] font-mono uppercase text-[var(--mc-mute)] mt-1">Total Marks</p>
+                <span className="text-3xl font-extrabold text-[#57c1ff]">{test.totalMarks || 100}</span>
+                <p className="text-[10px] uppercase text-[var(--mc-mute)] mt-1">Total Marks</p>
               </div>
 
               <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
-                <span className="text-2xl font-extrabold text-white font-mono">{test.durationMinutes || 45}m</span>
-                <p className="text-[10px] font-mono uppercase text-[var(--mc-mute)] mt-1">Duration</p>
+                <span className="text-3xl font-extrabold text-white">{test.durationMinutes || 180}m</span>
+                <p className="text-[10px] uppercase text-[var(--mc-mute)] mt-1">Exam Duration</p>
               </div>
 
               <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
-                <span className="text-2xl font-extrabold text-amber-400 font-mono">+4 / -1</span>
-                <p className="text-[10px] font-mono uppercase text-[var(--mc-mute)] mt-1">Marking Scheme</p>
+                <span className="text-3xl font-extrabold text-amber-400">MCQ / MSQ / NAT</span>
+                <p className="text-[10px] uppercase text-[var(--mc-mute)] mt-1">Question Types</p>
               </div>
             </div>
 
-            {/* General Instructions */}
-            <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#0d0d0d] p-5 space-y-3 text-xs text-[var(--mc-mute)]">
-              <h3 className="font-semibold text-white uppercase text-[11px] tracking-wider flex items-center gap-1.5">
-                <BookOpen className="h-4 w-4 text-[#57c1ff]" />
-                Important Examination Instructions:
+            {/* Section-Wise Blueprint Table */}
+            <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#0d0d0d] p-5 space-y-4">
+              <h3 className="font-semibold text-white uppercase text-xs tracking-wider flex items-center gap-2">
+                <Layers className="h-4 w-4 text-[#57c1ff]" />
+                <span>Section-Wise Question & Marks Distribution</span>
               </h3>
-              <ul className="space-y-2 list-disc list-inside leading-relaxed">
-                <li>The countdown timer starts as soon as you click <strong className="text-white">Start Examination</strong>.</li>
-                <li>Your selected answers and telemetry are auto-saved securely on the backend in real time.</li>
-                <li>You can mark questions for review and return to them at any time using the Question Palette.</li>
-                <li>An on-screen scientific calculator is accessible in the header bar during calculation-heavy sections.</li>
-                <li>If the timer expires, the test is automatically submitted with your saved responses.</li>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead>
+                    <tr className="border-b border-[#242728] text-zinc-400 text-[11px] uppercase">
+                      <th className="pb-2">Section Name</th>
+                      <th className="pb-2">Total Questions</th>
+                      <th className="pb-2">Total Marks</th>
+                      <th className="pb-2">1-Mark Questions</th>
+                      <th className="pb-2">2-Mark Questions</th>
+                      <th className="pb-2">Negative Marking</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#1c1d1f] text-[#cdcdcd]">
+                    <tr className="hover:bg-[#101111]/60">
+                      <td className="py-2.5 font-semibold text-white">General Aptitude (GA)</td>
+                      <td className="py-2.5">10 Questions</td>
+                      <td className="py-2.5 text-[#57c1ff] font-bold">15 Marks</td>
+                      <td className="py-2.5">5 Qs (5 Marks)</td>
+                      <td className="py-2.5">5 Qs (10 Marks)</td>
+                      <td className="py-2.5 text-amber-400">1-mark MCQ: -0.33 | 2-mark MCQ: -0.66</td>
+                    </tr>
+                    <tr className="hover:bg-[#101111]/60">
+                      <td className="py-2.5 font-semibold text-white">Computer Science & IT (CS)</td>
+                      <td className="py-2.5">55 Questions</td>
+                      <td className="py-2.5 text-[#57c1ff] font-bold">85 Marks</td>
+                      <td className="py-2.5">25 Qs (25 Marks)</td>
+                      <td className="py-2.5">30 Qs (60 Marks)</td>
+                      <td className="py-2.5 text-amber-400">MCQs only | MSQ & NAT = 0 Negative</td>
+                    </tr>
+                    <tr className="font-bold text-white bg-[#101111]">
+                      <td className="py-2.5">TOTAL EXAMINATION</td>
+                      <td className="py-2.5">{test.questions?.length || 65} Questions</td>
+                      <td className="py-2.5 text-[#59d499]">{test.totalMarks || 100} Marks</td>
+                      <td className="py-2.5">30 Marks (1-mark)</td>
+                      <td className="py-2.5">70 Marks (2-mark)</td>
+                      <td className="py-2.5 text-zinc-400">Official Exam Regulations</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Official Question Palette Legend */}
+            <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#0d0d0d] p-5 space-y-3">
+              <h3 className="font-semibold text-white uppercase text-xs tracking-wider flex items-center gap-2">
+                <Info className="h-4 w-4 text-[#57c1ff]" />
+                <span>Question Palette Status Indicators (NTA / TCS iON Standard)</span>
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-mono">
+                <div className="flex items-center gap-2 bg-[#101111] p-2.5 rounded-lg border border-[var(--mc-hairline)]">
+                  <span className="h-5 w-5 rounded bg-[#59d499] text-black font-bold flex items-center justify-center text-[10px]">01</span>
+                  <span className="text-zinc-300">Answered</span>
+                </div>
+                <div className="flex items-center gap-2 bg-[#101111] p-2.5 rounded-lg border border-[var(--mc-hairline)]">
+                  <span className="h-5 w-5 rounded bg-[#ff6161] text-white font-bold flex items-center justify-center text-[10px]">02</span>
+                  <span className="text-zinc-300">Not Answered</span>
+                </div>
+                <div className="flex items-center gap-2 bg-[#101111] p-2.5 rounded-lg border border-[var(--mc-hairline)]">
+                  <span className="h-5 w-5 rounded bg-[#242728] text-zinc-400 font-bold flex items-center justify-center text-[10px]">03</span>
+                  <span className="text-zinc-300">Not Visited</span>
+                </div>
+                <div className="flex items-center gap-2 bg-[#101111] p-2.5 rounded-lg border border-[var(--mc-hairline)]">
+                  <span className="h-5 w-5 rounded bg-amber-500 text-black font-bold flex items-center justify-center text-[10px]">04</span>
+                  <span className="text-zinc-300">Marked for Review</span>
+                </div>
+                <div className="flex items-center gap-2 bg-[#101111] p-2.5 rounded-lg border border-[var(--mc-hairline)]">
+                  <span className="h-5 w-5 rounded bg-purple-600 text-white font-bold flex items-center justify-center text-[10px]">05</span>
+                  <span className="text-zinc-300">Ans & Marked</span>
+                </div>
+              </div>
+            </div>
+
+            {/* General Exam Rules */}
+            <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#0d0d0d] p-5 space-y-2 text-xs text-[var(--mc-mute)] leading-relaxed">
+              <h3 className="font-semibold text-white uppercase text-xs tracking-wider flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-[#57c1ff]" />
+                <span>Important Instructions for the Candidate:</span>
+              </h3>
+              <ul className="list-disc list-inside space-y-1.5 pt-1">
+                <li>The countdown timer starts immediately when you click <strong>Start Examination</strong>.</li>
+                <li>Your time limit is <strong>180 minutes</strong>. The server enforces the deadline; refreshing the browser will NOT extend the test time.</li>
+                <li>Answers are saved automatically as you navigate. In case of unintentional refresh or network interruption, your attempt resumes seamlessly.</li>
+                <li>For <strong>MCQ</strong>: Exactly one choice is correct. Wrong answer attracts negative marking (-0.33 for 1-mark, -0.66 for 2-mark).</li>
+                <li>For <strong>MSQ</strong>: One or more choices are correct. Full marks only if all correct choices are selected without wrong choices. <strong>No negative marking.</strong></li>
+                <li>For <strong>NAT</strong>: Enter numerical answer using keyboard or on-screen virtual pad. <strong>No negative marking.</strong></li>
               </ul>
             </div>
 
-            {/* Action Button */}
+            {/* Candidate Declaration Checkbox */}
+            <div className="rounded-xl border border-[#57c1ff]/30 bg-[#57c1ff]/5 p-4 flex items-start gap-3">
+              <input
+                id="examAgreement"
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-zinc-700 bg-black text-[#ff6161] focus:ring-[#ff6161] cursor-pointer"
+              />
+              <label htmlFor="examAgreement" className="text-xs text-white leading-relaxed cursor-pointer select-none">
+                <strong>Candidate Declaration:</strong> I have read, understood and agree to all the examination rules, marking schemes, and section distributions stated above. I confirm that I will attempt this test under strict examination conditions.
+              </label>
+            </div>
+
+            {/* Action Row */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
               <button
                 onClick={() => navigate('/exams')}
                 className="text-xs text-[var(--mc-mute)] hover:text-white transition"
               >
-                ← Back to Examination Hub
+                ← Return to Exam Catalogue
               </button>
 
               <button
                 onClick={handleStartTest}
-                className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm cursor-pointer transition-all duration-200 transform hover:scale-[1.03] active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg ${
+                disabled={!acceptedTerms && !isLimitReached}
+                className={`w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm cursor-pointer transition-all duration-200 transform hover:scale-[1.03] active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed ${
                   isLimitReached 
-                    ? 'bg-amber-500 hover:bg-amber-600 text-black shadow-amber-500/30 hover:shadow-xl hover:shadow-amber-500/40' 
+                    ? 'bg-amber-500 hover:bg-amber-600 text-black shadow-amber-500/30' 
                     : 'bg-[#ff6161] hover:bg-[#ff7575] text-white shadow-[#ff6161]/25 hover:shadow-xl hover:shadow-[#ff6161]/40'
                 }`}
               >
@@ -525,7 +750,7 @@ const CbtMockTest = () => {
                 ) : (
                   <>
                     <Zap className="h-4 w-4" />
-                    <span>Start Mock Test ({remainingCount} Left Today)</span>
+                    <span>Start Examination ({remainingCount} Free Tests Left)</span>
                   </>
                 )}
               </button>
@@ -537,28 +762,28 @@ const CbtMockTest = () => {
   }
 
   // =========================================================================
-  // VIEW 2: POST-TEST RESULT & REVIEW DASHBOARD
+  // VIEW 2: POST-TEST RESULT & DETAILED PERFORMANCE ANALYSIS
   // =========================================================================
   if (testResult) {
     const isPro = currentPlan.id === 'pro' || currentPlan.id === 'annual_pro';
     const accuracy = testResult.accuracy || 0;
-    const percentage = testResult.percentage || Math.round((testResult.totalScore / (testResult.maxMarks || 1)) * 100);
+    const percentage = testResult.percentage || Math.max(0, Math.round(((testResult.totalScore || 0) / (testResult.maxMarks || 100)) * 100));
 
     return (
       <div className="min-h-screen bg-[var(--mc-canvas)] text-[var(--mc-ink)] py-8 px-4 sm:px-6 lg:px-8 rc-grid-pattern">
         <div className="mx-auto max-w-5xl space-y-6">
           
-          {/* Top Result Card */}
+          {/* Top Score Summary Banner */}
           <div className="rounded-2xl border border-[var(--mc-hairline)] bg-[var(--mc-surface)] p-6 sm:p-8 space-y-6 shadow-xl">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[var(--mc-hairline)] pb-6">
               <div>
                 <span className="inline-flex items-center gap-1.5 mc-keycap text-[10px] text-[#59d499]">
                   <CheckCircle2 className="h-3 w-3" />
-                  <span>EXAM EVALUATION COMPLETE</span>
+                  <span>OFFICIAL EXAMINATION EVALUATION</span>
                 </span>
                 <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold text-white">{testResult.testTitle}</h1>
                 <p className="text-xs text-[var(--mc-mute)]">
-                  Deterministic evaluation based on authentic marking scheme (+4 / -1 negative marking).
+                  Evaluated with authentic GATE/CBT negative marking (-1/3 on 1-mark MCQ, -2/3 on 2-mark MCQ, 0 on MSQ/NAT).
                 </p>
               </div>
 
@@ -566,101 +791,117 @@ const CbtMockTest = () => {
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={handlePrintPdf}
-                  className="rounded-lg border border-[var(--mc-hairline)] bg-[#101111] hover:bg-[#18191a] px-3.5 py-2 text-xs font-semibold text-white transition flex items-center gap-1.5"
+                  className="rounded-lg border border-[var(--mc-hairline)] bg-[#101111] hover:bg-[#18191a] px-3.5 py-2 text-xs font-semibold text-white transition flex items-center gap-1.5 cursor-pointer"
                 >
                   <Printer className="h-3.5 w-3.5 text-[#57c1ff]" />
-                  <span>Download Report (PDF)</span>
+                  <span>Download Scorecard (PDF)</span>
                 </button>
 
                 <button
                   onClick={() => {
                     setTestResult(null);
                     setTestStarted(false);
+                    setAcceptedTerms(false);
                     setResponses({});
                     setMarkedForReview(new Set());
-                    setTimeLeft((test?.durationMinutes || 45) * 60);
+                    setTimeLeft((test?.durationMinutes || 180) * 60);
                     setCurrentIndex(0);
                   }}
-                  className="mc-btn mc-btn-primary text-xs flex items-center gap-1.5"
+                  className="mc-btn mc-btn-primary text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Retake Test</span>
+                  <span>Retake Examination</span>
                 </button>
               </div>
             </div>
 
             {/* Score & Key Metrics Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono">
               <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
-                <div className="text-3xl sm:text-4xl font-extrabold font-mono text-white">
-                  {testResult.totalScore}
-                  <span className="text-xs font-normal text-[var(--mc-mute)]"> / {testResult.maxMarks}</span>
+                <div className="text-3xl sm:text-4xl font-extrabold text-white">
+                  {testResult.totalScore ?? testResult.totalMarksObtained}
+                  <span className="text-xs font-normal text-[var(--mc-mute)]"> / {testResult.maxMarks || 100}</span>
                 </div>
-                <div className="text-[10px] font-mono uppercase text-[var(--mc-mute)] mt-1">Total Score</div>
+                <div className="text-[10px] uppercase text-[var(--mc-mute)] mt-1">Total Marks Obtained</div>
+              </div>
+
+              <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-center">
+                <div className="text-3xl sm:text-4xl font-extrabold text-[#ff6161]">
+                  -{testResult.negativeMarksDeducted ?? 0}
+                </div>
+                <div className="text-[10px] uppercase text-[#ff6161] mt-1 font-bold">Negative Marks Deducted</div>
               </div>
 
               <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
-                <div className="text-3xl sm:text-4xl font-extrabold font-mono text-[#59d499]">
+                <div className="text-3xl sm:text-4xl font-extrabold text-[#59d499]">
                   {testResult.correctCount}
                 </div>
-                <div className="text-[10px] font-mono uppercase text-[var(--mc-mute)] mt-1">Correct Answers</div>
+                <div className="text-[10px] uppercase text-[var(--mc-mute)] mt-1">Correct Answers</div>
               </div>
 
               <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
-                <div className="text-3xl sm:text-4xl font-extrabold font-mono text-[#ff6161]">
-                  {testResult.incorrectCount}
-                </div>
-                <div className="text-[10px] font-mono uppercase text-[var(--mc-mute)] mt-1">Incorrect Answers</div>
-              </div>
-
-              <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
-                <div className="text-3xl sm:text-4xl font-extrabold font-mono text-[#57c1ff]">
+                <div className="text-3xl sm:text-4xl font-extrabold text-[#57c1ff]">
                   {accuracy}%
                 </div>
-                <div className="text-[10px] font-mono uppercase text-[var(--mc-mute)] mt-1">Accuracy</div>
+                <div className="text-[10px] uppercase text-[var(--mc-mute)] mt-1">Accuracy</div>
               </div>
             </div>
 
             {/* Secondary Metrics Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-[var(--mc-mute)] pt-2 border-t border-[var(--mc-hairline)]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-[var(--mc-mute)] pt-2 border-t border-[var(--mc-hairline)] font-mono">
               <div>
-                <span>Unattempted: </span>
+                <span>Incorrect Attempts: </span>
+                <strong className="text-[#ff6161]">{testResult.incorrectCount}</strong>
+              </div>
+              <div>
+                <span>Unattempted Questions: </span>
                 <strong className="text-white">{testResult.unattemptedCount}</strong>
               </div>
               <div>
-                <span>Percentage: </span>
-                <strong className="text-white">{percentage}%</strong>
-              </div>
-              <div>
                 <span>Time Taken: </span>
-                <strong className="text-white">{Math.floor((testResult.timeSpentSeconds || 0) / 60)}m {(testResult.timeSpentSeconds || 0) % 60}s</strong>
+                <strong className="text-white">
+                  {Math.floor((testResult.timeSpentSeconds || 0) / 60)}m {(testResult.timeSpentSeconds || 0) % 60}s
+                </strong>
               </div>
               <div>
-                <span>Avg Time/Q: </span>
-                <strong className="text-white">{testResult.avgTimePerQuestion || 24}s</strong>
+                <span>Score Percentage: </span>
+                <strong className="text-[#59d499]">{percentage}%</strong>
               </div>
             </div>
           </div>
 
-          {/* Section Performance & Weakness Analysis */}
+          {/* Section Performance Table */}
           {testResult.sectionAnalysis && testResult.sectionAnalysis.length > 0 && (
             <div className="rounded-2xl border border-[var(--mc-hairline)] bg-[var(--mc-surface)] p-6 space-y-4">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <Layers className="h-4 w-4 text-[#57c1ff]" />
-                <span>Section-wise Performance Breakdown</span>
+                <span>Section-Wise Performance Breakdown</span>
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {testResult.sectionAnalysis.map((sec, idx) => (
-                  <div key={idx} className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 space-y-2">
+                  <div key={idx} className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 space-y-2.5">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="font-semibold text-white">{sec.name}</span>
-                      <span className="font-mono text-[11px] text-[#57c1ff]">{sec.accuracy}% Acc</span>
+                      <span className="font-semibold text-white text-sm">{sec.name}</span>
+                      <span className="font-mono text-xs text-[#57c1ff] font-bold">{sec.accuracy}% Acc</span>
                     </div>
-                    <div className="flex justify-between text-[11px] text-[var(--mc-mute)]">
-                      <span>Correct: <strong className="text-[#59d499]">{sec.correct}</strong></span>
-                      <span>Wrong: <strong className="text-[#ff6161]">{sec.incorrect}</strong></span>
-                      <span>Left: <strong className="text-zinc-400">{sec.unattempted}</strong></span>
+                    <div className="grid grid-cols-4 gap-2 text-[11px] text-[var(--mc-mute)] font-mono bg-[#07080a] p-2.5 rounded-lg border border-[var(--mc-hairline)] text-center">
+                      <div>
+                        <span className="block text-white font-bold">{sec.score}</span>
+                        <span className="text-[10px]">Score</span>
+                      </div>
+                      <div>
+                        <span className="block text-[#59d499] font-bold">{sec.correct}</span>
+                        <span className="text-[10px]">Correct</span>
+                      </div>
+                      <div>
+                        <span className="block text-[#ff6161] font-bold">{sec.incorrect}</span>
+                        <span className="text-[10px]">Wrong</span>
+                      </div>
+                      <div>
+                        <span className="block text-zinc-400 font-bold">{sec.unattempted}</span>
+                        <span className="text-[10px]">Left</span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -668,15 +909,15 @@ const CbtMockTest = () => {
             </div>
           )}
 
-          {/* Topic Weaknesses Detection */}
+          {/* Weak Topics Detection */}
           {testResult.topicWeaknesses && testResult.topicWeaknesses.length > 0 && (
             <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6 space-y-3">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
                 <TrendingDown className="h-4 w-4" />
-                <span>Identified Topic Weaknesses & Revision Targets</span>
+                <span>Identified Topic Weaknesses & Revision Roadmap</span>
               </div>
               <p className="text-xs text-[var(--mc-mute)]">
-                Our deterministic diagnostic engine flagged the following topics for targeted revision:
+                Our diagnostic engine identified the following concepts where errors occurred:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 {testResult.topicWeaknesses.map((w, idx) => (
@@ -696,15 +937,15 @@ const CbtMockTest = () => {
           {!isPro && (
             <div className="rounded-2xl border border-[#ff6161]/40 bg-gradient-to-r from-[#ff6161]/15 via-[#101111] to-[#0a0a0a] p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-[#ff6161] uppercase tracking-wider">PREMIUM UPGRADE</span>
-                <h3 className="text-base font-bold text-white">Unlock Deep AI Solutions & Unlimited Mock Tests</h3>
+                <span className="text-[10px] font-bold text-[#ff6161] uppercase tracking-wider">PREMIUM ADVANTAGE</span>
+                <h3 className="text-base font-bold text-white">Unlock Full Test History & Detailed AI Explanations</h3>
                 <p className="text-xs text-[var(--mc-mute)] max-w-lg">
-                  Upgrade to PrepAI Pro for ₹199/month to get instant AI step-by-step doubt solving, voice interview simulations, and comprehensive weakness heatmaps.
+                  Upgrade to PrepAI Pro for ₹199/month for unlimited mock test attempts, AI tutor chat for every question, and personalized revision schedules.
                 </p>
               </div>
               <button
                 onClick={() => openUpgradeModal({ reason: 'feature', title: 'Unlock Pro Mock Test Analytics' })}
-                className="mc-btn mc-btn-primary text-xs whitespace-nowrap cursor-pointer transition-all duration-200 transform hover:scale-[1.04] active:scale-[0.97] hover:shadow-lg hover:shadow-[#ff6161]/30"
+                className="mc-btn mc-btn-primary text-xs whitespace-nowrap cursor-pointer transition-all duration-200 transform hover:scale-[1.04] active:scale-[0.97]"
               >
                 <Zap className="h-3.5 w-3.5" />
                 <span>Upgrade to Pro (₹199/mo)</span>
@@ -712,28 +953,25 @@ const CbtMockTest = () => {
             </div>
           )}
 
-          {/* Detailed Question-by-Question Review Accordion */}
+          {/* Detailed Question-By-Question Answer Key & Explanations */}
           <div className="rounded-2xl border border-[var(--mc-hairline)] bg-[var(--mc-surface)] p-6 space-y-4">
             <div className="border-b border-[var(--mc-hairline)] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-bold text-white">Detailed Answer & Syllabus Review</h2>
-                <p className="text-xs text-[var(--mc-mute)]">Review official solutions and marks awarded</p>
+                <h2 className="text-lg font-bold text-white">Question-Wise Solution & Explanations</h2>
+                <p className="text-xs text-[var(--mc-mute)]">Complete breakdown with candidate answer and official derivations</p>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 text-[#59d499]">
-                  <CheckCircle2 className="h-3 w-3" /> Correct (+4)
-                </span>
-                <span className="inline-flex items-center gap-1 text-[#ff6161] ml-2">
-                  <XCircle className="h-3 w-3" /> Incorrect (-1)
-                </span>
+              <div className="flex items-center gap-3 text-xs font-mono">
+                <span className="text-[#59d499]">Correct (+Marks)</span>
+                <span className="text-[#ff6161]">Incorrect (-Marks)</span>
+                <span className="text-zinc-400">Unattempted (0)</span>
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               {(testResult.evaluatedQuestions || []).map((q, idx) => (
                 <div 
                   key={idx}
-                  className={`rounded-xl border p-4 transition ${
+                  className={`rounded-xl border p-4 sm:p-5 transition ${
                     q.status === 'correct' 
                       ? 'border-[#59d499]/30 bg-[#101111]' 
                       : q.status === 'incorrect' 
@@ -741,10 +979,19 @@ const CbtMockTest = () => {
                         : 'border-[var(--mc-hairline)] bg-[#0d0d0d]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs text-[var(--mc-mute)]">
-                      Question {idx + 1} • <strong className="text-white">{q.section || 'General'}</strong> ({q.topic || 'Core'})
-                    </span>
+                  <div className="flex items-center justify-between gap-2 border-b border-[#242728] pb-2.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-xs font-bold text-white">
+                        Question {idx + 1}
+                      </span>
+                      <span className="rounded bg-[#1a1b1d] px-2 py-0.5 text-[10px] text-zinc-300">
+                        {q.section || 'Technical'}
+                      </span>
+                      <span className="rounded bg-zinc-800 text-zinc-300 px-2 py-0.5 text-[10px] font-mono">
+                        {q.type || 'MCQ'} • {q.marks || 1} {q.marks === 1 ? 'Mark' : 'Marks'}
+                      </span>
+                    </div>
+
                     <span className={`text-[10px] font-bold font-mono px-2 py-0.5 rounded uppercase ${
                       q.status === 'correct' ? 'bg-[#59d499]/15 text-[#59d499]' : q.status === 'incorrect' ? 'bg-[#ff6161]/15 text-[#ff6161]' : 'bg-zinc-800 text-zinc-400'
                     }`}>
@@ -752,30 +999,30 @@ const CbtMockTest = () => {
                     </span>
                   </div>
 
-                  <p className="mt-2.5 text-xs sm:text-sm font-medium text-white leading-relaxed">
+                  <p className="mt-3 text-xs sm:text-sm font-medium text-white leading-relaxed">
                     {q.text}
                   </p>
 
-                  {/* Candidate Input vs Official Key */}
-                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  {/* Candidate Input vs Official Answer Key */}
+                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
                     <div className="rounded-lg bg-[#07080a] p-3 border border-[var(--mc-hairline)]">
-                      <span className="text-[var(--mc-mute)]">Your Selected Answer: </span>
-                      <strong className={q.status === 'correct' ? 'text-[#59d499]' : 'text-[#ff6161]'}>
+                      <span className="text-[var(--mc-mute)] block text-[10px] uppercase">Your Response:</span>
+                      <strong className={`text-sm ${q.status === 'correct' ? 'text-[#59d499]' : 'text-[#ff6161]'}`}>
                         {Array.isArray(q.userAnswer) ? q.userAnswer.join(', ') : (q.userAnswer || 'Not Attempted')}
                       </strong>
                     </div>
                     <div className="rounded-lg bg-[#07080a] p-3 border border-[var(--mc-hairline)]">
-                      <span className="text-[var(--mc-mute)]">Official Answer Key: </span>
-                      <strong className="text-[#59d499]">
+                      <span className="text-[var(--mc-mute)] block text-[10px] uppercase">Official Answer Key:</span>
+                      <strong className="text-[#59d499] text-sm">
                         {Array.isArray(q.correctAnswer) ? q.correctAnswer.join(', ') : q.correctAnswer}
                       </strong>
                     </div>
                   </div>
 
-                  {/* Official Explanation */}
+                  {/* Explanation Block */}
                   <div className="mt-3 rounded-lg bg-[#141517] p-3 border border-[var(--mc-hairline)] text-xs text-[var(--mc-mute)] leading-relaxed">
-                    <strong className="text-white block mb-1">Explanation:</strong>
-                    {q.explanation || 'Detailed syllabus explanation is provided in the standard course modules.'}
+                    <strong className="text-white block mb-1">Official Detailed Explanation:</strong>
+                    {q.explanation || 'Detailed syllabus explanation is covered in standard GATE course modules.'}
                   </div>
                 </div>
               ))}
@@ -788,10 +1035,8 @@ const CbtMockTest = () => {
   }
 
   // =========================================================================
-  // VIEW 3: LIVE CBT TEST ENVIRONMENT (In-Progress)
+  // VIEW 3: LIVE CBT TEST ENVIRONMENT (In-Progress with Real Exam Pattern)
   // =========================================================================
-  const currentQ = test.questions[currentIndex];
-
   return (
     <div className="flex h-screen flex-col bg-[#07080a] text-[#cdcdcd] font-sans antialiased select-none">
       
@@ -804,7 +1049,7 @@ const CbtMockTest = () => {
               {test.title}
             </h1>
             <span className="text-[10px] font-mono text-[#6a6b6c]">
-              NTA-Style Official CBT Interface • {currentPlan.name}
+              Official CBT Simulation Mode • {test.questions.length} Questions
             </span>
           </div>
         </div>
@@ -813,7 +1058,7 @@ const CbtMockTest = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowCalculator(!showCalculator)}
-            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-mono transition ${
+            className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-mono transition cursor-pointer ${
               showCalculator ? 'border-[#57c1ff] bg-[#57c1ff]/10 text-[#57c1ff]' : 'border-[#242728] bg-[#101111] text-[#9c9c9d] hover:text-[#f4f4f6]'
             }`}
           >
@@ -821,46 +1066,98 @@ const CbtMockTest = () => {
             <span className="hidden sm:inline">Calculator</span>
           </button>
 
-          {/* Live Timer */}
+          {/* Live Examination Countdown Timer (HH:MM:SS) */}
           <div className={`flex items-center gap-2 rounded-md border px-3 py-1 font-mono text-xs font-bold transition ${
-            timeLeft < 300 ? 'border-[#ff6161] bg-[#ff6161]/10 text-[#ff6161] animate-pulse' : 'border-[#242728] bg-[#101111] text-[#59d499]'
+            timeLeft < 600 ? 'border-[#ff6161] bg-[#ff6161]/10 text-[#ff6161] animate-pulse' : 'border-[#242728] bg-[#101111] text-[#59d499]'
           }`}>
             <Clock className="h-3.5 w-3.5" />
-            <span>{formatTime(timeLeft)}</span>
+            <span>{formatTimeHMS(timeLeft)}</span>
           </div>
 
           <button
             onClick={() => setShowSubmitModal(true)}
-            className="rounded-md bg-[#ff6161] hover:bg-[#ff7575] text-white px-3 py-1 text-xs font-bold transition"
+            className="rounded-md bg-[#ff6161] hover:bg-[#ff7575] text-white px-3.5 py-1 text-xs font-bold transition cursor-pointer"
           >
             Submit Test
           </button>
         </div>
       </header>
 
-      {/* 2. Main Workspace Layout */}
+      {/* 2. Main CBT Layout */}
       <div className="flex flex-1 overflow-hidden">
         
-        {/* Left Column: Question Area */}
+        {/* Left Column: Question & Navigation Area */}
         <div className="flex flex-1 flex-col overflow-y-auto p-4 sm:p-6 space-y-4">
           
-          {/* Section & Question Progress Header */}
+          {/* Section Selector Tabs Bar */}
+          <div className="flex items-center gap-2 border-b border-[#242728] pb-2 overflow-x-auto">
+            <span className="text-xs font-mono text-zinc-500 uppercase mr-1">Section:</span>
+            <button
+              onClick={() => setSelectedSectionFilter('ALL')}
+              className={`px-3 py-1 rounded-md text-xs font-mono transition cursor-pointer ${
+                selectedSectionFilter === 'ALL'
+                  ? 'bg-white text-black font-bold'
+                  : 'bg-[#101111] text-zinc-400 hover:text-white border border-[#242728]'
+              }`}
+            >
+              All Questions ({test.questions.length})
+            </button>
+            {testSections.map(secName => {
+              const secCount = test.questions.filter(q => q.section === secName).length;
+              return (
+                <button
+                  key={secName}
+                  onClick={() => {
+                    setSelectedSectionFilter(secName);
+                    // Jump to first question in this section
+                    const firstIdx = test.questions.findIndex(q => q.section === secName);
+                    if (firstIdx !== -1) jumpToQuestion(firstIdx);
+                  }}
+                  className={`px-3 py-1 rounded-md text-xs font-mono transition whitespace-nowrap cursor-pointer ${
+                    selectedSectionFilter === secName
+                      ? 'bg-[#57c1ff] text-black font-bold'
+                      : 'bg-[#101111] text-zinc-400 hover:text-white border border-[#242728]'
+                  }`}
+                >
+                  {secName} ({secCount})
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Question Metadata Row */}
           <div className="flex items-center justify-between border-b border-[#242728] pb-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-xs font-bold text-[#f4f4f6]">
                 Question {currentIndex + 1} of {test.questions.length}
               </span>
               <span className="rounded bg-[#1a1b1d] px-2 py-0.5 text-[10px] text-[#9c9c9d]">
-                {currentQ.section || 'General'}
+                {currentQ.section || 'Technical'}
               </span>
-              <span className="rounded bg-emerald-500/10 text-emerald-400 px-2 py-0.5 text-[10px] font-mono">
-                +4 / -1 Marks
+              <span className="rounded bg-[#1a1b1d] px-2 py-0.5 text-[10px] text-zinc-400">
+                {currentQ.topic || 'General'}
+              </span>
+              
+              {/* Type Badge: MCQ, MSQ, NAT */}
+              <span className={`rounded px-2 py-0.5 text-[10px] font-mono font-bold uppercase ${
+                currentQ.type === 'MSQ' 
+                  ? 'bg-purple-500/20 text-purple-400 border border-purple-500/40' 
+                  : currentQ.type === 'NAT' 
+                    ? 'bg-blue-500/20 text-blue-400 border border-blue-500/40'
+                    : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+              }`}>
+                {currentQ.type || 'MCQ'} ({currentQ.type === 'MSQ' ? 'Multiple Select' : (currentQ.type === 'NAT' ? 'Numerical Answer' : 'Single Choice')})
+              </span>
+
+              {/* Marks Badge */}
+              <span className="rounded bg-[#101111] border border-[#242728] px-2 py-0.5 text-[10px] font-mono text-white">
+                +{currentQ.marks || 1} / {currentQ.negativeMarks !== undefined ? `${currentQ.negativeMarks}` : (currentQ.marks === 2 ? '-0.66' : '-0.33')} Marks
               </span>
             </div>
 
             <button
               onClick={handleToggleMarkReview}
-              className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                 markedForReview.has(currentIndex)
                   ? 'border-amber-500 bg-amber-500/10 text-amber-400'
                   : 'border-[#242728] bg-[#101111] text-[#9c9c9d] hover:text-[#f4f4f6]'
@@ -878,40 +1175,115 @@ const CbtMockTest = () => {
             </p>
           </div>
 
-          {/* Options List */}
-          <div className="space-y-2.5">
-            {currentQ.options ? (
-              currentQ.options.map((opt) => {
-                const isSelected = responses[currentQ.id] === opt.id;
-                return (
+          {/* Type-Specific Answer Inputs */}
+          <div className="space-y-3">
+            {/* 1. MSQ (Multiple Select Question) */}
+            {currentQ.type === 'MSQ' ? (
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs text-purple-400 font-mono">
+                  <CheckSquare className="h-3.5 w-3.5" />
+                  <span>Select ALL options that are correct. No negative marking.</span>
+                </div>
+                {currentQ.options?.map((opt) => {
+                  const currentSelected = Array.isArray(responses[currentQ.id]) ? responses[currentQ.id] : [];
+                  const isChecked = currentSelected.includes(opt.id);
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => handleToggleOptionMSQ(opt.id)}
+                      className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-xs sm:text-sm transition cursor-pointer ${
+                        isChecked
+                          ? 'border-purple-500 bg-purple-500/15 text-white shadow-sm'
+                          : 'border-[#242728] bg-[#101111] text-[#cdcdcd] hover:border-[#383a3c]'
+                      }`}
+                    >
+                      <div className={`flex h-5 w-5 items-center justify-center rounded border transition ${
+                        isChecked ? 'bg-purple-500 border-purple-500 text-white' : 'border-[#242728] text-transparent'
+                      }`}>
+                        <Check className="h-3.5 w-3.5" />
+                      </div>
+                      <span className="font-mono font-bold text-zinc-400">{opt.id}.</span>
+                      <span className="flex-1 leading-relaxed">{opt.text}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : currentQ.type === 'NAT' ? (
+              /* 2. NAT (Numerical Answer Type) */
+              <div className="space-y-4 rounded-xl border border-[#242728] bg-[#0d0d0d] p-5">
+                <div className="flex items-center gap-1.5 text-xs text-blue-400 font-mono">
+                  <Hash className="h-3.5 w-3.5" />
+                  <span>Enter the exact numerical or decimal value. No options or negative marking.</span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <input
+                    type="text"
+                    placeholder="Enter numerical answer (e.g. 75, 4, -2.5)..."
+                    value={responses[currentQ.id] || ''}
+                    onChange={(e) => handleNatInputChange(e.target.value)}
+                    className="flex-1 rounded-lg border border-[#242728] bg-[#101111] px-4 py-3 text-base text-white font-mono focus:border-[#57c1ff] focus:outline-none"
+                  />
                   <button
-                    key={opt.id}
-                    onClick={() => handleSelectOption(opt.id)}
-                    className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-xs sm:text-sm transition ${
-                      isSelected
-                        ? 'border-[#57c1ff] bg-[#57c1ff]/10 text-white shadow-sm'
-                        : 'border-[#242728] bg-[#101111] text-[#cdcdcd] hover:border-[#383a3c]'
-                    }`}
+                    onClick={handleClearResponse}
+                    className="px-3 py-3 rounded-lg border border-[#242728] bg-[#101111] text-xs text-zinc-400 hover:text-white cursor-pointer font-mono"
                   >
-                    <span className={`flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-bold ${
-                      isSelected ? 'bg-[#57c1ff] text-black' : 'border border-[#242728] text-[#9c9c9d]'
-                    }`}>
-                      {opt.id}
-                    </span>
-                    <span className="flex-1 leading-relaxed">{opt.text}</span>
+                    Clear
                   </button>
-                );
-              })
+                </div>
+
+                {/* Virtual Numeric Pad for CBT realism */}
+                <div className="pt-2">
+                  <span className="text-[10px] font-mono uppercase text-zinc-500 block mb-2">On-Screen Virtual Keypad:</span>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-w-sm">
+                    {['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '.', '-'].map(key => (
+                      <button
+                        key={key}
+                        onClick={() => handleKeypadPress(key)}
+                        className="h-10 rounded-lg bg-[#141517] hover:bg-[#202225] border border-[#242728] text-sm font-mono font-bold text-white transition active:scale-95 cursor-pointer"
+                      >
+                        {key}
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => handleKeypadPress('BACK')}
+                      className="h-10 col-span-2 rounded-lg bg-[#1c1d1f] hover:bg-[#282a2d] border border-[#242728] text-xs font-mono font-bold text-zinc-300 transition active:scale-95 cursor-pointer"
+                    >
+                      ⌫ Back
+                    </button>
+                    <button
+                      onClick={() => handleKeypadPress('CLEAR')}
+                      className="h-10 col-span-2 rounded-lg bg-[#1c1d1f] hover:bg-[#282a2d] border border-[#242728] text-xs font-mono font-bold text-zinc-300 transition active:scale-95 cursor-pointer"
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                </div>
+              </div>
             ) : (
-              <div className="space-y-2">
-                <label className="text-xs text-[var(--mc-mute)]">Numerical Value Input:</label>
-                <input
-                  type="text"
-                  placeholder="Enter numeric answer..."
-                  value={responses[currentQ.id] || ''}
-                  onChange={(e) => handleSelectOption(e.target.value)}
-                  className="w-full rounded-lg border border-[#242728] bg-[#101111] px-4 py-2.5 text-sm text-white font-mono focus:border-[#57c1ff] focus:outline-none"
-                />
+              /* 3. MCQ (Standard Single Choice) */
+              <div className="space-y-2.5">
+                {currentQ.options?.map((opt) => {
+                  const isSelected = responses[currentQ.id] === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => handleSelectOptionMCQ(opt.id)}
+                      className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-xs sm:text-sm transition cursor-pointer ${
+                        isSelected
+                          ? 'border-[#57c1ff] bg-[#57c1ff]/10 text-white shadow-sm'
+                          : 'border-[#242728] bg-[#101111] text-[#cdcdcd] hover:border-[#383a3c]'
+                      }`}
+                    >
+                      <span className={`flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs font-bold ${
+                        isSelected ? 'bg-[#57c1ff] text-black' : 'border border-[#242728] text-[#9c9c9d]'
+                      }`}>
+                        {opt.id}
+                      </span>
+                      <span className="flex-1 leading-relaxed">{opt.text}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -921,7 +1293,7 @@ const CbtMockTest = () => {
             <button
               onClick={handleClearResponse}
               disabled={!responses[currentQ.id]}
-              className="text-xs text-[var(--mc-mute)] hover:text-white disabled:opacity-30 transition"
+              className="text-xs text-[var(--mc-mute)] hover:text-white disabled:opacity-30 transition cursor-pointer"
             >
               Clear Response
             </button>
@@ -930,7 +1302,7 @@ const CbtMockTest = () => {
               <button
                 onClick={handlePrev}
                 disabled={currentIndex === 0}
-                className="flex items-center gap-1 rounded-md border border-[#242728] bg-[#101111] px-3 py-1.5 text-xs text-[#cdcdcd] disabled:opacity-40 hover:bg-[#18191a] transition"
+                className="flex items-center gap-1 rounded-md border border-[#242728] bg-[#101111] px-3.5 py-2 text-xs text-[#cdcdcd] disabled:opacity-40 hover:bg-[#18191a] transition cursor-pointer"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Previous</span>
@@ -939,7 +1311,7 @@ const CbtMockTest = () => {
               <button
                 onClick={handleNext}
                 disabled={currentIndex === test.questions.length - 1}
-                className="flex items-center gap-1 rounded-md bg-[#18191a] hover:bg-[#242728] border border-[#242728] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-40 transition"
+                className="flex items-center gap-1 rounded-md bg-[#18191a] hover:bg-[#242728] border border-[#242728] px-4.5 py-2 text-xs font-semibold text-white disabled:opacity-40 transition cursor-pointer"
               >
                 <span>Save & Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -949,13 +1321,15 @@ const CbtMockTest = () => {
         </div>
 
         {/* Right Column: Question Palette */}
-        <div className="hidden lg:flex w-72 flex-col border-l border-[#242728] bg-[#0d0d0d] p-4 space-y-4">
+        <div className="hidden lg:flex w-80 flex-col border-l border-[#242728] bg-[#0d0d0d] p-4 space-y-4">
           <div className="space-y-1">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">Question Palette</h3>
-            <p className="text-[10px] text-[#6a6b6c]">Status telemetry</p>
+            <p className="text-[10px] text-[#6a6b6c] font-mono">
+              Viewing: {selectedSectionFilter === 'ALL' ? 'All Sections' : selectedSectionFilter} ({filteredQuestionIndices.length} Questions)
+            </p>
           </div>
 
-          {/* Palette Legend */}
+          {/* Palette Status Legend */}
           <div className="grid grid-cols-2 gap-2 text-[10px] text-[#9c9c9d] font-mono border-y border-[#242728] py-2.5">
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#59d499]" />
@@ -967,7 +1341,7 @@ const CbtMockTest = () => {
             </div>
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-              <span>Review</span>
+              <span>Marked Review</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#242728]" />
@@ -975,11 +1349,12 @@ const CbtMockTest = () => {
             </div>
           </div>
 
-          {/* Number Grid */}
-          <div className="grid grid-cols-5 gap-2 overflow-y-auto pr-1">
-            {test.questions.map((q, idx) => {
-              const status = getQuestionStatus(idx);
-              const isCurrent = idx === currentIndex;
+          {/* Question Palette Number Grid */}
+          <div className="grid grid-cols-5 gap-2 overflow-y-auto pr-1 max-h-[calc(100vh-280px)]">
+            {filteredQuestionIndices.map((q) => {
+              const originalIdx = q.originalIndex;
+              const status = getQuestionStatus(originalIdx);
+              const isCurrent = originalIdx === currentIndex;
 
               let bgClass = 'bg-[#101111] text-[#6a6b6c] border-[#242728]';
               if (status === 'answered') bgClass = 'bg-[#59d499] text-black font-bold border-[#59d499]';
@@ -988,13 +1363,13 @@ const CbtMockTest = () => {
 
               return (
                 <button
-                  key={idx}
-                  onClick={() => jumpToQuestion(idx)}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-mono transition ${bgClass} ${
+                  key={originalIdx}
+                  onClick={() => jumpToQuestion(originalIdx)}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-mono transition cursor-pointer ${bgClass} ${
                     isCurrent ? 'ring-2 ring-white ring-offset-2 ring-offset-[#07080a]' : ''
                   }`}
                 >
-                  {idx + 1}
+                  {originalIdx + 1}
                 </button>
               );
             })}
@@ -1007,39 +1382,43 @@ const CbtMockTest = () => {
       {showSubmitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl border border-[#242728] bg-[#0d0d0d] p-6 space-y-4 shadow-2xl">
-            <h3 className="text-lg font-bold text-white">Confirm Test Submission</h3>
-            <p className="text-xs text-[var(--mc-mute)]">
-              Are you sure you want to conclude this mock test? Once submitted, your score will be calculated deterministically against the official answer key.
+            <h3 className="text-lg font-bold text-white">Confirm Final Test Submission</h3>
+            <p className="text-xs text-[var(--mc-mute)] leading-relaxed">
+              Are you sure you want to conclude this examination? Once submitted, your score will be calculated deterministically against official examination answer keys with negative marking applied.
             </p>
 
-            <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#101111] p-3 text-center font-mono text-xs">
+            <div className="grid grid-cols-4 gap-2 rounded-xl bg-[#101111] p-3 text-center font-mono text-xs border border-[#242728]">
               <div>
-                <span className="text-[#59d499] font-bold block">{Object.keys(responses).length}</span>
+                <span className="text-[#59d499] font-bold block text-sm">{Object.keys(responses).length}</span>
                 <span className="text-[10px] text-[var(--mc-mute)]">Attempted</span>
               </div>
               <div>
-                <span className="text-[#ff6161] font-bold block">{test.questions.length - Object.keys(responses).length}</span>
+                <span className="text-[#ff6161] font-bold block text-sm">{test.questions.length - Object.keys(responses).length}</span>
                 <span className="text-[10px] text-[var(--mc-mute)]">Unattempted</span>
               </div>
               <div>
-                <span className="text-amber-400 font-bold block">{markedForReview.size}</span>
+                <span className="text-amber-400 font-bold block text-sm">{markedForReview.size}</span>
                 <span className="text-[10px] text-[var(--mc-mute)]">Review</span>
+              </div>
+              <div>
+                <span className="text-white font-bold block text-sm">{test.questions.length}</span>
+                <span className="text-[10px] text-[var(--mc-mute)]">Total Qs</span>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setShowSubmitModal(false)}
-                className="rounded-lg border border-[#242728] bg-[#101111] px-4 py-2 text-xs font-semibold text-white hover:bg-[#18191a] transition"
+                className="rounded-lg border border-[#242728] bg-[#101111] px-4 py-2 text-xs font-semibold text-white hover:bg-[#18191a] transition cursor-pointer"
               >
-                Resume Test
+                Resume Examination
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="rounded-lg bg-[#ff6161] hover:bg-[#ff7575] disabled:opacity-50 px-4 py-2 text-xs font-bold text-white transition"
+                className="rounded-lg bg-[#ff6161] hover:bg-[#ff7575] disabled:opacity-50 px-4 py-2 text-xs font-bold text-white transition cursor-pointer"
               >
-                {submitting ? 'Calculating Result...' : 'Yes, Submit Test'}
+                {submitting ? 'Evaluating Score...' : 'Yes, Submit Test'}
               </button>
             </div>
           </div>

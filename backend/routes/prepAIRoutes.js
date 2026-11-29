@@ -16,7 +16,10 @@ const {
   analyzeResume,
   getAdminMetrics,
   addQuestionToBank,
-  createExam
+  createExam,
+  getExamPatterns,
+  getExamPatternById,
+  updateExamPattern
 } = require('../controllers/prepAIController');
 const auth = require('../middleware/auth');
 
@@ -41,6 +44,11 @@ router.get('/interview/tracks', getInterviewTracks);
 router.post('/interview/evaluate', auth, evaluateInterviewTurn);
 router.post('/coding/run', auth, runCodingSandbox);
 router.post('/resume/analyze', auth, analyzeResume);
+
+// Official Exam Patterns
+router.get('/patterns', getExamPatterns);
+router.get('/patterns/:id', getExamPatternById);
+router.put('/patterns/:id', auth, updateExamPattern);
 
 // Admin & Content Reviewer Tools
 router.get('/admin/metrics', auth, getAdminMetrics);

@@ -1,8 +1,10 @@
 /**
  * Complete Seed Exams and All-India CBT Mock Tests across 8 Streams
- * Every stream features exactly 10 authentic questions with options,
+ * Every stream features authentic questions with options,
  * correct answers, explanations, and exam-accurate marking schemes.
  */
+
+const { GATE_CS_65_QUESTIONS } = require("./gateCs65Questions");
 
 const DEFAULT_EXAMS = [
   {
@@ -718,185 +720,25 @@ const DEFAULT_TESTS = [
     ]
   },
 
-  // 4. GATE CS & IT ENGINEERING (10 Questions)
+  // 4. GATE CS & IT ENGINEERING (Official 65 Questions, 180 Mins, 100 Marks Pattern)
   {
     _id: "test_cbt_gate",
     id: "test_cbt_gate",
-    title: "All-India CBT Mock Test – GATE Computer Science & Engineering",
+    title: "Official CBT Mock Test – GATE Computer Science & Engineering (Full Pattern)",
     examId: "exam_gate_cs",
+    patternId: "pattern_gate_cse",
     category: "entrance",
     streamBadge: "GATE CS",
-    durationMinutes: 45,
-    totalQuestions: 10,
-    totalMarks: 20,
-    instructions: "Standard GATE examination pattern: +2 for correct, -0.66 for incorrect MCQ choices. NAT questions carry no negative marking.",
-    sections: ["Algorithms", "Operating Systems", "Computer Networks", "DBMS"],
-    questions: [
-      {
-        id: "gate_q1",
-        number: 1,
-        section: "Operating Systems",
-        type: "MCQ",
-        text: "In operating systems, the Banker's Algorithm is primarily deployed for:",
-        options: [
-          { id: "A", text: "Deadlock Avoidance" },
-          { id: "B", text: "Deadlock Detection & Recovery" },
-          { id: "C", text: "Mutual Exclusion enforcement" },
-          { id: "D", text: "Cache Replacement management" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "The Banker's Algorithm tests for safety by simulating the allocation for predetermined maximum possible amounts of all resources (Deadlock Avoidance)."
-      },
-      {
-        id: "gate_q2",
-        number: 2,
-        section: "Computer Networks",
-        type: "MCQ",
-        text: "In TCP congestion control, upon receiving 3 duplicate ACKs for an unacknowledged segment, TCP immediately enters:",
-        options: [
-          { id: "A", text: "Fast Retransmit & Fast Recovery" },
-          { id: "B", text: "Slow Start with cwnd = 1 MSS" },
-          { id: "C", text: "Connection Termination Phase (FIN)" },
-          { id: "D", text: "Three-way Handshake renegotiation" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "3 duplicate ACKs signify packet loss while connection is still alive, triggering Fast Retransmit without dropping cwnd back to 1."
-      },
-      {
-        id: "gate_q3",
-        number: 3,
-        section: "Algorithms",
-        type: "MCQ",
-        text: "What is the worst-case time complexity of Dijkstra's Single Source Shortest Path algorithm implemented using a Min-Heap priority queue on graph G(V, E)?",
-        options: [
-          { id: "A", text: "O((V + E) log V)" },
-          { id: "B", text: "O(V^2)" },
-          { id: "C", text: "O(V * E)" },
-          { id: "D", text: "O(E log E + V^2)" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "Extracting min takes O(log V) V times, and decrease-key takes O(log V) at most E times, yielding O((V + E) log V)."
-      },
-      {
-        id: "gate_q4",
-        number: 4,
-        section: "DBMS",
-        type: "MCQ",
-        text: "In database ACID properties, which property ensures that the execution of concurrent transactions yields an identical state as if transactions executed serially?",
-        options: [
-          { id: "A", text: "Isolation (Serializability)" },
-          { id: "B", text: "Atomicity" },
-          { id: "C", text: "Consistency" },
-          { id: "D", text: "Durability" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "Isolation guarantees that concurrently running transactions do not interfere with one another and produce serializable outcomes."
-      },
-      {
-        id: "gate_q5",
-        number: 5,
-        section: "Algorithms",
-        type: "MCQ",
-        text: "The formal language L = { a^n b^n | n >= 1 } is classified under the Chomsky hierarchy as:",
-        options: [
-          { id: "A", text: "Context-Free but NOT Regular" },
-          { id: "B", text: "Regular Language" },
-          { id: "C", text: "Context-Sensitive but NOT Context-Free" },
-          { id: "D", text: "Unrestricted Recursively Enumerable" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "Pumping Lemma proves L cannot be parsed by finite automata (memoryless), but can be accepted by a Pushdown Automaton using a stack."
-      },
-      {
-        id: "gate_q6",
-        number: 6,
-        section: "Operating Systems",
-        type: "MCQ",
-        text: "Belady's Anomaly (where increasing the number of page frames leads to an INCREASE in page faults) can occur in which page replacement algorithm?",
-        options: [
-          { id: "A", text: "FIFO (First In First Out)" },
-          { id: "B", text: "LRU (Least Recently Used)" },
-          { id: "C", text: "Optimal Page Replacement (OPT)" },
-          { id: "D", text: "Clock Algorithm with reference bits" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "Belady's Anomaly occurs in non-stack algorithms like FIFO. Stack algorithms like LRU and OPT are immune."
-      },
-      {
-        id: "gate_q7",
-        number: 7,
-        section: "Algorithms",
-        type: "MCQ",
-        text: "In a B+ Tree index of order m, pointers to actual database data records are stored exclusively in:",
-        options: [
-          { id: "A", text: "Leaf Nodes only" },
-          { id: "B", text: "Root Node only" },
-          { id: "C", text: "All internal and leaf nodes equally" },
-          { id: "D", text: "Header block only" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "In B+ trees, internal nodes store only router search keys; all payload data pointers reside at leaf nodes, linked sequentially."
-      },
-      {
-        id: "gate_q8",
-        number: 8,
-        section: "Computer Networks",
-        type: "MCQ",
-        text: "Which IP header field prevents a packet from circulating indefinitely in network routing loops?",
-        options: [
-          { id: "A", text: "Time to Live (TTL)" },
-          { id: "B", text: "Header Checksum" },
-          { id: "C", text: "Type of Service (ToS)" },
-          { id: "D", text: "Identification Field" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "Every router decrements the TTL field by 1. When TTL reaches 0, the packet is discarded and an ICMP Time Exceeded message is sent."
-      },
-      {
-        id: "gate_q9",
-        number: 9,
-        section: "Algorithms",
-        type: "MCQ",
-        text: "What is the minimum number of 2-to-1 Multiplexers required to synthesize a standard 2-input XOR logic gate?",
-        options: [
-          { id: "A", text: "2" },
-          { id: "B", text: "1" },
-          { id: "C", text: "3" },
-          { id: "D", text: "4" }
-        ],
-        correctAnswer: "A",
-        marks: 2,
-        negativeMarks: -0.66,
-        explanation: "One 2:1 MUX generates B', and the second 2:1 MUX selects between B and B' using A as select line: A B' + A' B."
-      },
-      {
-        id: "gate_q10",
-        number: 10,
-        section: "Operating Systems",
-        type: "NAT",
-        text: "Numerical Answer: Consider a memory hierarchy with cache access time = 2 ns and main memory access time = 20 ns. If the cache hit ratio is 0.90, what is the Average Memory Access Time (AMAT) in nanoseconds?",
-        correctAnswer: "4",
-        marks: 2,
-        negativeMarks: 0,
-        explanation: "AMAT = Hit Time + (Miss Rate * Miss Penalty) = 2 ns + (1 - 0.90) * 20 ns = 2 + 2 = 4 ns."
-      }
-    ]
+    durationMinutes: 180,
+    totalQuestions: 65,
+    totalMarks: 100,
+    instructions: "Official GATE CS Pattern: Total 65 questions (10 GA + 55 CS & Maths). 180 minutes. 1-mark MCQ wrong: -0.33, 2-mark MCQ wrong: -0.66. MSQ and NAT have NO negative marking.",
+    sections: ["General Aptitude", "Computer Science & IT"],
+    sectionSpecs: [
+      { id: "ga", name: "General Aptitude", totalQuestions: 10, totalMarks: 15, questionRange: [1, 10] },
+      { id: "cs_it", name: "Computer Science & IT", totalQuestions: 55, totalMarks: 85, questionRange: [11, 65] }
+    ],
+    questions: GATE_CS_65_QUESTIONS
   },
 
   // 5. CAT 2026 MANAGEMENT / MBA MOCK TEST (10 Questions)

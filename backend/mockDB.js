@@ -22,7 +22,8 @@ if (!fs.existsSync(dbPath)) {
     subscriptions: [],
     dailyUsage: [],
     performanceReports: [],
-    pricingPlans: []
+    pricingPlans: [],
+    examPatterns: []
   }, null, 2));
 }
 
@@ -381,26 +382,32 @@ const DEFAULT_PRICING_PLANS = [
   }
 ];
 
-// Self-seed pricing plans if empty
-const seedPricingPlans = () => {
+// Self-seed pricing plans and exam patterns if empty
+const { OFFICIAL_EXAM_PATTERNS } = require('./data/examPatterns');
+
+const seedPricingPlansAndPatterns = () => {
   try {
     const db = readDB();
     if (!db.pricingPlans || db.pricingPlans.length === 0) {
       db.pricingPlans = DEFAULT_PRICING_PLANS;
       writeDB(db);
     }
+    if (!db.examPatterns || db.examPatterns.length === 0) {
+      db.examPatterns = OFFICIAL_EXAM_PATTERNS;
+      writeDB(db);
+    }
     // Also ensure collections exist
-    ['subscriptions', 'dailyUsage', 'performanceReports', 'attempts'].forEach(coll => {
+    ['subscriptions', 'dailyUsage', 'performanceReports', 'attempts', 'examPatterns'].forEach(coll => {
       if (!db[coll]) {
         db[coll] = [];
         writeDB(db);
       }
     });
   } catch (err) {
-    console.warn('[MockDB] Pricing plans init note:', err.message);
+    console.warn('[MockDB] Pricing plans & patterns init note:', err.message);
   }
 };
-seedPricingPlans();
+seedPricingPlansAndPatterns();
 
 module.exports = {
   User: createModel('users'),
@@ -420,5 +427,7 @@ module.exports = {
   DailyUsage: createModel('dailyUsage'),
   PerformanceReport: createModel('performanceReports'),
   PricingPlan: createModel('pricingPlans'),
-  DEFAULT_PRICING_PLANS
+  ExamPattern: createModel('examPatterns'),
+  DEFAULT_PRICING_PLANS,
+  OFFICIAL_EXAM_PATTERNS
 };

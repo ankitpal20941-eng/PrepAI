@@ -1,4 +1,4 @@
-const { Exam, Test, Question, Attempt, User, AuditLog, Rubric, Result, Bookmark } = require('../mockDB');
+const { Exam, Test, Question, Attempt, User, AuditLog, Rubric, Result, Bookmark, ExamPattern } = require('../mockDB');
 const aiService = require('../services/aiService');
 const subscriptionService = require('../services/subscriptionService');
 const { DEFAULT_EXAMS, DEFAULT_TESTS } = require('../data/defaultMockTests');
@@ -118,6 +118,7 @@ const submitTestAttempt = async (req, res) => {
     let correctCount = 0;
     let incorrectCount = 0;
     let unattemptedCount = 0;
+    let negativeMarksDeducted = 0;
     const evaluatedQuestions = [];
     const sectionMap = {};
     const topicMistakes = {};
@@ -136,7 +137,8 @@ const submitTestAttempt = async (req, res) => {
           incorrect: 0,
           unattempted: 0,
           score: 0,
-          maxMarks: 0
+          maxMarks: 0,
+          negativeMarks: 0
         };
       }
       sectionMap[sectionName].total++;
@@ -146,18 +148,20 @@ const submitTestAttempt = async (req, res) => {
       let isCorrect = false;
       let marksEarned = 0;
 
-      if (userAns === undefined || userAns === null || userAns === "") {
+      if (userAns === undefined || userAns === null || userAns === "" || (Array.isArray(userAns) && userAns.length === 0)) {
         unattemptedCount++;
         sectionMap[sectionName].unattempted++;
         evaluatedQuestions.push({
           questionId: q.id,
           number: idx + 1,
+          type: q.type || 'MCQ',
           text: q.text,
           options: q.options,
           userAnswer: null,
           correctAnswer: q.correctAnswer,
           status: "unattempted",
           marksEarned: 0,
+          negativeMarksApplied: 0,
           explanation: q.explanation || "Detailed concept explanation is covered in the standard syllabus.",
           section: sectionName,
           topic: topicName,
@@ -166,15 +170,23 @@ const submitTestAttempt = async (req, res) => {
         return;
       }
 
-      // Check correctness based on type
+      // Check correctness based on question type
       if (q.type === "MSQ") {
-        const uSet = Array.isArray(userAns) ? userAns.sort().join(",") : userAns;
-        const cSet = Array.isArray(q.correctAnswer) ? q.correctAnswer.sort().join(",") : q.correctAnswer;
-        isCorrect = (uSet === cSet);
+        const uArr = Array.isArray(userAns) ? userAns : [userAns];
+        const cArr = Array.isArray(q.correctAnswer) ? q.correctAnswer : [q.correctAnswer];
+        const uSorted = uArr.map(s => String(s).trim().toUpperCase()).sort().join(",");
+        const cSorted = cArr.map(s => String(s).trim().toUpperCase()).sort().join(",");
+        isCorrect = (uSorted === cSorted);
       } else if (q.type === "NAT") {
-        isCorrect = (String(userAns).trim() === String(q.correctAnswer).trim());
+        const uNum = parseFloat(userAns);
+        const cNum = parseFloat(q.correctAnswer);
+        if (!isNaN(uNum) && !isNaN(cNum)) {
+          isCorrect = Math.abs(uNum - cNum) <= 0.05;
+        } else {
+          isCorrect = String(userAns).trim().toLowerCase() === String(q.correctAnswer).trim().toLowerCase();
+        }
       } else {
-        // MCQ
+        // Standard MCQ
         isCorrect = (String(userAns).trim().toUpperCase() === String(q.correctAnswer).trim().toUpperCase());
       }
 
@@ -189,12 +201,14 @@ const submitTestAttempt = async (req, res) => {
         evaluatedQuestions.push({
           questionId: q.id,
           number: idx + 1,
+          type: q.type || 'MCQ',
           text: q.text,
           options: q.options,
           userAnswer: userAns,
           correctAnswer: q.correctAnswer,
           status: "correct",
           marksEarned,
+          negativeMarksApplied: 0,
           explanation: q.explanation || "Correct! Solved accurately adhering to standard derivation.",
           section: sectionName,
           topic: topicName,
@@ -202,9 +216,27 @@ const submitTestAttempt = async (req, res) => {
         });
       } else {
         incorrectCount++;
-        const neg = q.negativeMarks !== undefined ? q.negativeMarks : defaultNegMark;
+        // Negative marking rules:
+        // MSQ & NAT have 0 negative marking in official GATE / CBT patterns
+        let neg = 0;
+        if (q.type === "MSQ" || q.type === "NAT") {
+          neg = 0;
+        } else {
+          // MCQ negative marking
+          if (q.negativeMarks !== undefined) {
+            neg = q.negativeMarks;
+          } else {
+            neg = (qMarks === 2 ? -0.667 : (qMarks === 1 ? -0.333 : defaultNegMark));
+          }
+        }
+
         marksEarned = neg;
         totalScore += marksEarned;
+        if (neg < 0) {
+          const deducted = Math.abs(neg);
+          negativeMarksDeducted += deducted;
+          sectionMap[sectionName].negativeMarks += deducted;
+        }
         sectionMap[sectionName].incorrect++;
         sectionMap[sectionName].score += marksEarned;
         topicMistakes[topicName] = (topicMistakes[topicName] || 0) + 1;
@@ -212,12 +244,14 @@ const submitTestAttempt = async (req, res) => {
         evaluatedQuestions.push({
           questionId: q.id,
           number: idx + 1,
+          type: q.type || 'MCQ',
           text: q.text,
           options: q.options,
           userAnswer: userAns,
           correctAnswer: q.correctAnswer,
           status: "incorrect",
           marksEarned,
+          negativeMarksApplied: neg < 0 ? Math.abs(neg) : 0,
           explanation: q.explanation || "Conceptual note: Review standard formula and boundary conditions.",
           section: sectionName,
           topic: topicName,
@@ -233,12 +267,14 @@ const submitTestAttempt = async (req, res) => {
       : 0;
 
     const maxMarks = test.totalMarks || (totalQuestions * defaultPosMark);
-    const percentage = Math.round((Math.max(0, totalScore) / maxMarks) * 100);
+    const percentage = Math.max(0, Math.round(((totalScore) / maxMarks) * 100));
     const avgTimePerQuestion = Math.round(timeSpentSeconds / Math.max(1, totalQuestions));
 
     // Section-wise list
     const sectionAnalysis = Object.values(sectionMap).map(sec => ({
       ...sec,
+      score: Math.round(sec.score * 100) / 100,
+      negativeMarks: Math.round(sec.negativeMarks * 100) / 100,
       accuracy: (sec.correct + sec.incorrect) > 0 
         ? Math.round((sec.correct / (sec.correct + sec.incorrect)) * 100) 
         : 0
@@ -280,6 +316,8 @@ const submitTestAttempt = async (req, res) => {
       incorrectCount,
       unattemptedCount,
       totalScore: Math.round(totalScore * 100) / 100,
+      totalMarksObtained: Math.round(totalScore * 100) / 100,
+      negativeMarksDeducted: Math.round(negativeMarksDeducted * 100) / 100,
       maxMarks,
       percentage,
       accuracy,
@@ -653,6 +691,42 @@ const createExam = async (req, res) => {
   }
 };
 
+// 17. Exam Patterns & Blueprint Management
+const getExamPatterns = async (req, res) => {
+  try {
+    const patterns = await ExamPattern.find({});
+    res.json(patterns);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+const getExamPatternById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    let pattern = await ExamPattern.findOne({ id }) || await ExamPattern.findOne({ examId: id });
+    if (!pattern) return res.status(404).json({ message: "Exam pattern configuration not found" });
+    res.json(pattern);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+const updateExamPattern = async (req, res) => {
+  try {
+    const { id } = req.params;
+    let pattern = await ExamPattern.findOne({ id }) || await ExamPattern.findOne({ examId: id });
+    if (!pattern) {
+      const created = await ExamPattern.create({ id, ...req.body });
+      return res.status(201).json(created);
+    }
+    const updated = await ExamPattern.findByIdAndUpdate(pattern._id || pattern.id, req.body);
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
 module.exports = {
   getExams,
   getTests,
@@ -669,5 +743,8 @@ module.exports = {
   analyzeResume,
   getAdminMetrics,
   addQuestionToBank,
-  createExam
+  createExam,
+  getExamPatterns,
+  getExamPatternById,
+  updateExamPattern
 };

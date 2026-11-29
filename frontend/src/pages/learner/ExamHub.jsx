@@ -6,7 +6,8 @@ import {
   BookOpen, 
   Clock, 
   ExternalLink,
-  ChevronRight
+  ChevronRight,
+  Zap
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FloatingFrap from '../../components/FloatingFrap';

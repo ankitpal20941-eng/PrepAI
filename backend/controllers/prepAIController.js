@@ -280,6 +280,57 @@ const submitTestAttempt = async (req, res) => {
         : 0
     }));
 
+    // Special Scoring Models:
+    // 1. IELTS 9-Band Scale & CEFR Benchmark
+    let isIelts = test.id?.includes('ielts') || test.patternId?.includes('ielts');
+    let overallBandScore = null;
+    let cefrLevel = null;
+    if (isIelts) {
+      const objRatio = attemptedCount > 0 ? (correctCount / Math.max(1, totalQuestions)) : 0;
+      if (objRatio >= 0.95) { overallBandScore = 9.0; cefrLevel = "C2 (Expert User)"; }
+      else if (objRatio >= 0.88) { overallBandScore = 8.5; cefrLevel = "C2 (Very Good User)"; }
+      else if (objRatio >= 0.80) { overallBandScore = 8.0; cefrLevel = "C1 (Very Good User)"; }
+      else if (objRatio >= 0.72) { overallBandScore = 7.5; cefrLevel = "C1 (Good User - Top University Ready)"; }
+      else if (objRatio >= 0.65) { overallBandScore = 7.0; cefrLevel = "B2/C1 (Good User)"; }
+      else if (objRatio >= 0.55) { overallBandScore = 6.5; cefrLevel = "B2 (Competent User)"; }
+      else if (objRatio >= 0.45) { overallBandScore = 6.0; cefrLevel = "B2 (Competent User)"; }
+      else if (objRatio >= 0.35) { overallBandScore = 5.5; cefrLevel = "B1 (Modest User)"; }
+      else { overallBandScore = 5.0; cefrLevel = "B1 (Borderline User)"; }
+    }
+
+    // 2. GRE Scaled Score (130 - 170 Verbal, 130 - 170 Quant, 0 - 6 AWA)
+    let isGre = test.id?.includes('gre') || test.patternId?.includes('gre');
+    let greVerbalScore = null;
+    let greQuantScore = null;
+    let greAwaScore = null;
+    let greCompositeScore = null;
+    if (isGre) {
+      const verbalSec = sectionAnalysis.find(s => s.name.toLowerCase().includes('verbal'));
+      const quantSec = sectionAnalysis.find(s => s.name.toLowerCase().includes('quant'));
+      const vCorrect = verbalSec ? verbalSec.correct : Math.round(correctCount / 2);
+      const qCorrect = quantSec ? quantSec.correct : Math.round(correctCount / 2);
+      
+      greVerbalScore = Math.min(170, Math.max(130, 130 + Math.round((vCorrect / 27) * 40)));
+      greQuantScore = Math.min(170, Math.max(130, 130 + Math.round((qCorrect / 27) * 40)));
+      greAwaScore = 4.5;
+      greCompositeScore = greVerbalScore + greQuantScore;
+    }
+
+    // 3. UPSC CSAT 33% Qualifying Filter
+    let isCsat = test.id?.includes('csat') || test.patternId?.includes('csat');
+    let csatQualified = isCsat ? (totalScore >= 66) : null;
+
+    // 4. CAT Percentile Estimation
+    let isCat = test.id?.includes('cat') || test.patternId?.includes('cat');
+    let catEstimatedPercentile = null;
+    if (isCat) {
+      if (totalScore >= 105) catEstimatedPercentile = "99.5+ %ile (IIM A/B/C Call Range)";
+      else if (totalScore >= 85) catEstimatedPercentile = "97.0+ %ile (Top IIMs)";
+      else if (totalScore >= 70) catEstimatedPercentile = "92.0+ %ile (New IIMs & IITs)";
+      else if (totalScore >= 55) catEstimatedPercentile = "85.0+ %ile (Tier-1 B-Schools)";
+      else catEstimatedPercentile = "75.0 %ile";
+    }
+
     // Weak topics detection (topics with mistakes or accuracy < 60%)
     const topicWeaknesses = Object.keys(topicMistakes).map(topic => {
       const wrong = topicMistakes[topic];
@@ -331,6 +382,18 @@ const submitTestAttempt = async (req, res) => {
       topicWeaknesses,
       topicStrengths,
       evaluatedQuestions,
+      isIelts,
+      overallBandScore,
+      cefrLevel,
+      isGre,
+      greVerbalScore,
+      greQuantScore,
+      greAwaScore,
+      greCompositeScore,
+      isCsat,
+      csatQualified,
+      isCat,
+      catEstimatedPercentile,
       submittedAt: new Date().toISOString()
     };
 

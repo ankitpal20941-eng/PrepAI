@@ -1,578 +1,358 @@
 /**
  * Official Examination Patterns Master Catalog for PrepAI
  * 
- * Supports official patterns for all 8 examination streams:
- * 1. GATE CSE (IIT / IISc Standard)
- * 2. JEE Advanced (IIT Joint Admission Board Paper 1)
- * 3. NEET UG (NTA Medical Entrance Standard)
- * 4. UPSC Civil Services Prelims GS Paper 1 (UPSC CSE)
- * 5. CAT 2026 Management / MBA (IIMs Tier)
- * 6. SSC CGL Tier 1 (Staff Selection Commission / Banking PO)
- * 7. Full-Stack Software Engineer (FAANG / Tier-1 Tech Benchmark)
- * 8. IELTS & GRE Academic (Study Abroad Standard)
+ * Verified Official Patterns across All Streams:
+ * 1. JEE Advanced 2026 (Paper 1: 48 Qs, Paper 2: 54 Qs, Full: 102 Qs)
+ * 2. NEET UG 2026 (180 Qs, 180 mins, 720 marks: Physics 45, Chem 45, Botany 45, Zoology 45)
+ * 3. UPSC CSE Prelims (GS-1: 100 Qs, CSAT: 80 Qs, Full Prelims: 180 Qs)
+ * 4. GATE CS & IT (65 Qs, 180 mins, 100 marks: GA 10 Qs, Technical 55 Qs)
+ * 5. CAT 2026 (68 Qs, 120 mins, 204 marks: VARC 24, DILR 22, QA 22 - 40m sectional timer)
+ * 6. FAANG / Tech Lead Custom Practice Assessment (40 Qs, 90 mins, 160 practice points)
+ * 7. SSC CGL Tier-I 2026 (100 Qs, 60 mins, 200 marks: 4 x 25 Qs)
+ * 8. IELTS Academic & General Training (Separate tests, Band 0-9)
+ * 9. GRE General Test (AWA 1 essay + 54 Verbal/Quant Qs, 118 mins, Scaled 130-170)
  */
 
 const OFFICIAL_EXAM_PATTERNS = [
-  // 1. GATE COMPUTER SCIENCE & IT (65 Qs, 180 Mins, 100 Marks)
+  // 1A. JEE Advanced 2026 – Paper 1
   {
-    id: "pattern_gate_cse",
-    examId: "exam_gate_cs",
-    name: "GATE Computer Science & Information Technology (CS)",
-    shortCode: "GATE CSE",
-    category: "entrance",
-    year: "2026/2027",
-    conductingBody: "IIT / IISc GATE Committee",
-    durationMinutes: 180,
-    totalQuestions: 65,
-    totalMarks: 100,
-    qualifyingCutoff: "~28.5 - 32.5 Marks (General Category)",
-    hasSectionalTimer: false,
-    markingRules: {
-      mcq1MarkWrong: -0.333,
-      mcq2MarkWrong: -0.667,
-      msqWrong: 0,
-      natWrong: 0,
-      unattempted: 0,
-      ruleSummary: "1-mark MCQ: -0.33 | 2-mark MCQ: -0.66 | MSQ & NAT: 0 Negative"
-    },
-    sections: [
-      {
-        id: "ga",
-        name: "General Aptitude (GA)",
-        totalQuestions: 10,
-        totalMarks: 15,
-        breakdown: [
-          { marksPerQuestion: 1, count: 5, totalMarks: 5, types: ["MCQ", "NAT"], neg: "-0.33 for MCQ / 0 for NAT" },
-          { marksPerQuestion: 2, count: 5, totalMarks: 10, types: ["MCQ", "NAT"], neg: "-0.66 for MCQ / 0 for NAT" }
-        ],
-        syllabus: ["Verbal Ability", "Quantitative Aptitude", "Analytical Reasoning", "Spatial Aptitude"]
-      },
-      {
-        id: "cs_it",
-        name: "Computer Science & IT (CS)",
-        totalQuestions: 55,
-        totalMarks: 85,
-        breakdown: [
-          { marksPerQuestion: 1, count: 25, totalMarks: 25, types: ["MCQ", "MSQ", "NAT"], neg: "-0.33 for MCQ, 0 for MSQ/NAT" },
-          { marksPerQuestion: 2, count: 30, totalMarks: 60, types: ["MCQ", "MSQ", "NAT"], neg: "-0.66 for MCQ, 0 for MSQ/NAT" }
-        ],
-        syllabus: [
-          "Engineering Mathematics & Discrete Math",
-          "Digital Logic Design",
-          "Computer Organization and Architecture (COA)",
-          "Programming & Data Structures",
-          "Design & Analysis of Algorithms",
-          "Theory of Computation (Automata & Decidability)",
-          "Compiler Design",
-          "Operating Systems",
-          "Databases (DBMS & Transactions)",
-          "Computer Networks"
-        ]
-      }
-    ],
-    questionTypeSpecs: {
-      MCQ: {
-        description: "Multiple Choice Questions with 1 correct option. Negative marking applies (-1/3 for 1-mark, -2/3 for 2-mark).",
-        hasNegative: true
-      },
-      MSQ: {
-        description: "Multiple Select Questions with 1 or more correct options. Full marks awarded only if all correct choices are checked without wrong choices. Zero negative marking.",
-        hasNegative: false
-      },
-      NAT: {
-        description: "Numerical Answer Type: Candidate enters integer or floating-point value. Zero negative marking.",
-        hasNegative: false
-      }
-    },
-    instructions: [
-      "The exam duration is 180 minutes (3 Hours). The countdown timer on top right begins upon clicking 'Start Examination'.",
-      "Total 65 questions carrying a maximum of 100 marks.",
-      "Section 1: General Aptitude contains 10 questions (Q1–Q5 carry 1 mark; Q6–Q10 carry 2 marks). Total 15 marks.",
-      "Section 2: Computer Science & IT contains 55 questions (Q11–Q35 carry 1 mark; Q36–Q65 carry 2 marks). Total 85 marks.",
-      "Negative marking applies ONLY to Multiple Choice Questions (MCQ): 0.33 mark is deducted for wrong 1-mark MCQs, and 0.67 mark is deducted for wrong 2-mark MCQs.",
-      "Multiple Select Questions (MSQ) and Numerical Answer Type (NAT) carry NO negative marking.",
-      "You can freely switch between sections and questions at any time.",
-      "Answers are saved continuously on the server. In case of page refresh, your remaining time and answers are preserved automatically."
-    ]
-  },
-
-  // 2. JEE ADVANCED (54 Qs, 180 Mins, 180 Marks - Physics, Chem, Math)
-  {
-    id: "pattern_jee_adv",
+    id: "pattern_jee_adv_p1",
     examId: "exam_jee_adv",
     name: "JEE Advanced 2026 – Paper 1",
-    shortCode: "JEE Advanced",
-    category: "entrance",
-    year: "2026",
     conductingBody: "IIT Joint Admission Board (JAB)",
+    officialNotificationYear: "2026",
+    durationMinutes: 180,
+    totalQuestions: 48,
+    totalMarks: 180,
+    hasSectionalTimers: false,
+    calculatorAllowed: true,
+    markingScheme: {
+      singleChoiceMCQ: { correct: 3, incorrect: -1 },
+      multipleSelectMSQ: { correct: 4, incorrect: -2, partialMarking: true },
+      numericalNAT: { correct: 4, incorrect: 0 },
+      matchingList: { correct: 3, incorrect: -1 }
+    },
+    sections: [
+      { name: "Physics", totalQuestions: 16, totalMarks: 60, questionTypes: ["MCQ", "MSQ", "NAT"] },
+      { name: "Chemistry", totalQuestions: 16, totalMarks: 60, questionTypes: ["MCQ", "MSQ", "NAT"] },
+      { name: "Mathematics", totalQuestions: 16, totalMarks: 60, questionTypes: ["MCQ", "MSQ", "NAT"] }
+    ],
+    cutoffBenchmark: { general: 90, obc: 81, sc_st: 45 }
+  },
+
+  // 1B. JEE Advanced 2026 – Paper 2
+  {
+    id: "pattern_jee_adv_p2",
+    examId: "exam_jee_adv",
+    name: "JEE Advanced 2026 – Paper 2",
+    conductingBody: "IIT Joint Admission Board (JAB)",
+    officialNotificationYear: "2026",
     durationMinutes: 180,
     totalQuestions: 54,
     totalMarks: 180,
-    qualifyingCutoff: "~85 - 95 Marks for IIT Seat Allocation",
-    hasSectionalTimer: false,
-    markingRules: {
-      mcqWrong: -1,
-      msqWrong: -2,
-      natWrong: 0,
-      unattempted: 0,
-      ruleSummary: "Single Correct: +3, -1 | Multi-Correct MSQ: +4, -2 (Partial marking) | Numerical NAT: +3, 0"
+    hasSectionalTimers: false,
+    calculatorAllowed: true,
+    markingScheme: {
+      singleChoiceMCQ: { correct: 3, incorrect: -1 },
+      multipleSelectMSQ: { correct: 4, incorrect: -2, partialMarking: true },
+      numericalNAT: { correct: 4, incorrect: 0 },
+      matchingList: { correct: 3, incorrect: -1 }
     },
     sections: [
-      {
-        id: "physics",
-        name: "Physics",
-        totalQuestions: 18,
-        totalMarks: 60,
-        breakdown: [
-          { marksPerQuestion: 3, count: 6, totalMarks: 18, types: ["MCQ"], neg: "-1 for wrong choice" },
-          { marksPerQuestion: 4, count: 6, totalMarks: 24, types: ["MSQ"], neg: "-2 for wrong choice" },
-          { marksPerQuestion: 3, count: 6, totalMarks: 18, types: ["NAT"], neg: "0 (No negative marking)" }
-        ],
-        syllabus: ["Mechanics & Rotational Dynamics", "Electrodynamics & Magnetism", "Wave Optics & Ray Optics", "Modern Physics & Thermodynamics"]
-      },
-      {
-        id: "chemistry",
-        name: "Chemistry",
-        totalQuestions: 18,
-        totalMarks: 60,
-        breakdown: [
-          { marksPerQuestion: 3, count: 6, totalMarks: 18, types: ["MCQ"], neg: "-1 for wrong choice" },
-          { marksPerQuestion: 4, count: 6, totalMarks: 24, types: ["MSQ"], neg: "-2 for wrong choice" },
-          { marksPerQuestion: 3, count: 6, totalMarks: 18, types: ["NAT"], neg: "0 (No negative marking)" }
-        ],
-        syllabus: ["Physical Chemistry (Equilibrium, Kinetics)", "Organic Reaction Mechanisms & Stereochemistry", "Inorganic Coordination Compounds & P-Block"]
-      },
-      {
-        id: "mathematics",
-        name: "Mathematics",
-        totalQuestions: 18,
-        totalMarks: 60,
-        breakdown: [
-          { marksPerQuestion: 3, count: 6, totalMarks: 18, types: ["MCQ"], neg: "-1 for wrong choice" },
-          { marksPerQuestion: 4, count: 6, totalMarks: 24, types: ["MSQ"], neg: "-2 for wrong choice" },
-          { marksPerQuestion: 3, count: 6, totalMarks: 18, types: ["NAT"], neg: "0 (No negative marking)" }
-        ],
-        syllabus: ["Calculus (Differential & Integral)", "Coordinate Geometry & Conic Sections", "Probability & Vectors/3D Geometry", "Complex Numbers & Matrices"]
-      }
+      { name: "Physics", totalQuestions: 18, totalMarks: 60, questionTypes: ["MCQ", "MSQ", "NAT", "Matching"] },
+      { name: "Chemistry", totalQuestions: 18, totalMarks: 60, questionTypes: ["MCQ", "MSQ", "NAT", "Matching"] },
+      { name: "Mathematics", totalQuestions: 18, totalMarks: 60, questionTypes: ["MCQ", "MSQ", "NAT", "Matching"] }
     ],
-    questionTypeSpecs: {
-      MCQ: { description: "Single Choice Correct (+3 for correct, -1 for incorrect).", hasNegative: true },
-      MSQ: { description: "One or More Than One Correct (+4 for all correct, -2 for incorrect).", hasNegative: true },
-      NAT: { description: "Numerical Value: non-negative integer or decimal (+3 for correct, 0 for incorrect).", hasNegative: false }
-    },
-    instructions: [
-      "Total 54 questions divided equally into 3 subjects: Physics (18 Qs), Chemistry (18 Qs), and Mathematics (18 Qs).",
-      "Total duration is 180 minutes (3 hours). Total maximum marks: 180.",
-      "Each subject contains 3 question categories: Section 1 (Single Correct MCQ), Section 2 (One or More Correct MSQ), Section 3 (Numerical Answer NAT).",
-      "For Single Correct: +3 for correct answer, -1 for incorrect response.",
-      "For One or More Correct: +4 if all correct options are selected, -2 if any incorrect option is selected.",
-      "For Numerical Answer: +3 for correct response, 0 for incorrect (no negative marking).",
-      "Use the virtual on-screen question palette to navigate between subjects and question tiers."
-    ]
+    cutoffBenchmark: { general: 90, obc: 81, sc_st: 45 }
   },
 
-  // 3. NEET UG MEDICAL (180 Qs / Scaled, 200 Mins, 720 Marks - Physics, Chem, Botany, Zoology)
+  // 1C. JEE Advanced 2026 – Full Exam Simulation (Paper 1 + Paper 2)
+  {
+    id: "pattern_jee_adv_full",
+    examId: "exam_jee_adv",
+    name: "JEE Advanced 2026 – Full Exam Simulation (Paper 1 & 2)",
+    conductingBody: "IIT Joint Admission Board (JAB)",
+    officialNotificationYear: "2026",
+    durationMinutes: 360,
+    totalQuestions: 102,
+    totalMarks: 360,
+    hasSectionalTimers: false,
+    calculatorAllowed: true,
+    sections: [
+      { name: "Physics (Paper 1)", totalQuestions: 16, totalMarks: 60 },
+      { name: "Chemistry (Paper 1)", totalQuestions: 16, totalMarks: 60 },
+      { name: "Mathematics (Paper 1)", totalQuestions: 16, totalMarks: 60 },
+      { name: "Physics (Paper 2)", totalQuestions: 18, totalMarks: 60 },
+      { name: "Chemistry (Paper 2)", totalQuestions: 18, totalMarks: 60 },
+      { name: "Mathematics (Paper 2)", totalQuestions: 18, totalMarks: 60 }
+    ],
+    cutoffBenchmark: { general: 180, obc: 162, sc_st: 90 }
+  },
+
+  // 2. NEET UG 2026 (180 Questions, 720 Marks)
   {
     id: "pattern_neet_ug",
     examId: "exam_neet_ug",
     name: "NEET UG 2026 (National Eligibility cum Entrance Test)",
-    shortCode: "NEET UG",
-    category: "medical",
-    year: "2026",
     conductingBody: "National Testing Agency (NTA)",
-    durationMinutes: 200,
+    officialNotificationYear: "2026",
+    durationMinutes: 180,
     totalQuestions: 180,
     totalMarks: 720,
-    qualifyingCutoff: "~620+ for Top Government Medical Colleges (MBBS)",
-    hasSectionalTimer: false,
-    markingRules: {
-      mcqWrong: -1,
-      unattempted: 0,
-      ruleSummary: "+4 for each correct answer, -1 mark deducted for each incorrect answer, 0 for unattempted"
+    hasSectionalTimers: false,
+    calculatorAllowed: false,
+    markingScheme: {
+      correct: 4,
+      incorrect: -1,
+      unattempted: 0
     },
     sections: [
-      {
-        id: "physics",
-        name: "Physics",
-        totalQuestions: 45,
-        totalMarks: 180,
-        breakdown: [
-          { marksPerQuestion: 4, count: 45, totalMarks: 180, types: ["MCQ"], neg: "-1 for wrong choice" }
-        ],
-        syllabus: ["Mechanics", "Thermodynamics & Kinetic Theory", "Electrostatics & Current Electricity", "Optics & Nuclear Physics"]
-      },
-      {
-        id: "chemistry",
-        name: "Chemistry",
-        totalQuestions: 45,
-        totalMarks: 180,
-        breakdown: [
-          { marksPerQuestion: 4, count: 45, totalMarks: 180, types: ["MCQ"], neg: "-1 for wrong choice" }
-        ],
-        syllabus: ["Structure of Atom & Chemical Bonding", "Organic Hydrocarbons & Functional Groups", "Thermodynamics & Solutions", "Coordination Compounds"]
-      },
-      {
-        id: "botany",
-        name: "Botany (Biology Part 1)",
-        totalQuestions: 45,
-        totalMarks: 180,
-        breakdown: [
-          { marksPerQuestion: 4, count: 45, totalMarks: 180, types: ["MCQ"], neg: "-1 for wrong choice" }
-        ],
-        syllabus: ["Plant Physiology & Photosynthesis", "Genetics & Molecular Basis of Inheritance", "Plant Reproduction & Morphology", "Ecology & Environment"]
-      },
-      {
-        id: "zoology",
-        name: "Zoology (Biology Part 2)",
-        totalQuestions: 45,
-        totalMarks: 180,
-        breakdown: [
-          { marksPerQuestion: 4, count: 45, totalMarks: 180, types: ["MCQ"], neg: "-1 for wrong choice" }
-        ],
-        syllabus: ["Human Physiology (Digestion, Circulation, Neural)", "Human Reproduction & Reproductive Health", "Evolution & Animal Kingdom", "Biotechnology & Its Applications"]
-      }
+      { name: "Physics", totalQuestions: 45, totalMarks: 180, questionTypes: ["MCQ"] },
+      { name: "Chemistry", totalQuestions: 45, totalMarks: 180, questionTypes: ["MCQ"] },
+      { name: "Botany", totalQuestions: 45, totalMarks: 180, questionTypes: ["MCQ"] },
+      { name: "Zoology", totalQuestions: 45, totalMarks: 180, questionTypes: ["MCQ"] }
     ],
-    questionTypeSpecs: {
-      MCQ: { description: "Single Choice Objective Questions (+4 for correct, -1 for wrong response, 0 for unattempted).", hasNegative: true }
+    cutoffBenchmark: { general: 615, obc: 590, sc_st: 510 }
+  },
+
+  // 3A. UPSC CSE Prelims – GS Paper 1
+  {
+    id: "pattern_upsc_gs1",
+    examId: "exam_upsc_cse",
+    name: "UPSC Civil Services Prelims – General Studies Paper 1",
+    conductingBody: "Union Public Service Commission (UPSC)",
+    officialNotificationYear: "2026",
+    durationMinutes: 120,
+    totalQuestions: 100,
+    totalMarks: 200,
+    hasSectionalTimers: false,
+    calculatorAllowed: false,
+    markingScheme: {
+      correct: 2,
+      incorrect: -0.667,
+      unattempted: 0
     },
-    instructions: [
-      "Total exam duration is 200 minutes (3 hours 20 minutes) as per official NTA guidelines.",
-      "The test consists of 180 questions totaling 720 marks across Physics (45 Qs), Chemistry (45 Qs), Botany (45 Qs), and Zoology (45 Qs).",
-      "Each correct response will be awarded 4 marks.",
-      "For each incorrect response, 1 mark will be deducted from total score (-1 negative marking).",
-      "Unattempted questions carry zero marks.",
-      "Ensure you review your answers across all 4 subjects before final submission."
+    sections: [
+      { name: "Indian Polity & Governance", totalQuestions: 20, totalMarks: 40 },
+      { name: "Indian Economy", totalQuestions: 20, totalMarks: 40 },
+      { name: "History & Culture", totalQuestions: 20, totalMarks: 40 },
+      { name: "Geography & Environment", totalQuestions: 25, totalMarks: 50 },
+      { name: "General Science & Technology", totalQuestions: 15, totalMarks: 30 }
+    ],
+    cutoffBenchmark: { general: 95, obc: 92, sc_st: 78 }
+  },
+
+  // 3B. UPSC CSE Prelims – CSAT Paper 2
+  {
+    id: "pattern_upsc_csat",
+    examId: "exam_upsc_cse",
+    name: "UPSC Civil Services Prelims – CSAT Paper 2 (Qualifying)",
+    conductingBody: "Union Public Service Commission (UPSC)",
+    officialNotificationYear: "2026",
+    durationMinutes: 120,
+    totalQuestions: 80,
+    totalMarks: 200,
+    qualifyingThresholdMarks: 66, // 33%
+    hasSectionalTimers: false,
+    calculatorAllowed: false,
+    markingScheme: {
+      correct: 2.5,
+      incorrect: -0.833,
+      unattempted: 0
+    },
+    sections: [
+      { name: "Reading Comprehension", totalQuestions: 27, totalMarks: 67.5 },
+      { name: "Logical Reasoning & Analytical Ability", totalQuestions: 27, totalMarks: 67.5 },
+      { name: "Quantitative Aptitude & Data Sufficiency", totalQuestions: 26, totalMarks: 65 }
+    ],
+    cutoffBenchmark: { qualifying: 66 }
+  },
+
+  // 3C. UPSC CSE Prelims – Full 2-Paper Simulation
+  {
+    id: "pattern_upsc_full",
+    examId: "exam_upsc_cse",
+    name: "UPSC Civil Services Prelims – Combined 2-Paper Simulation",
+    conductingBody: "Union Public Service Commission (UPSC)",
+    officialNotificationYear: "2026",
+    durationMinutes: 240,
+    totalQuestions: 180,
+    totalMarks: 400,
+    hasSectionalTimers: false,
+    calculatorAllowed: false,
+    sections: [
+      { name: "General Studies Paper 1", totalQuestions: 100, totalMarks: 200 },
+      { name: "CSAT Paper 2 (33% Qualifying)", totalQuestions: 80, totalMarks: 200 }
     ]
   },
 
-  // 4. CAT 2026 IIMs (66 Qs, 120 Mins, 198 Marks - VARC, DILR, QA)
+  // 4. GATE Computer Science & IT (Official 65 Questions Blueprint)
+  {
+    id: "pattern_gate_cse",
+    examId: "exam_gate_cs",
+    name: "GATE Computer Science & Information Technology (CS)",
+    conductingBody: "IIT / IISc GATE Committee",
+    officialNotificationYear: "2026",
+    durationMinutes: 180,
+    totalQuestions: 65,
+    totalMarks: 100,
+    hasSectionalTimers: false,
+    calculatorAllowed: true,
+    markingScheme: {
+      oneMarkMCQ: { correct: 1, incorrect: -0.333 },
+      twoMarkMCQ: { correct: 2, incorrect: -0.667 },
+      msq: { correct: 2, incorrect: 0, partialMarking: false },
+      nat: { correct: 2, incorrect: 0 }
+    },
+    sections: [
+      { name: "General Aptitude", totalQuestions: 10, totalMarks: 15, questionTypes: ["MCQ", "MSQ", "NAT"] },
+      { name: "Technical Subject & Engineering Mathematics", totalQuestions: 55, totalMarks: 85, questionTypes: ["MCQ", "MSQ", "NAT"] }
+    ],
+    cutoffBenchmark: { general: 28.5, obc_ncl: 25.6, sc_st: 19.0 }
+  },
+
+  // 5. CAT 2026 (68 Questions, 40m Sectional Timers)
   {
     id: "pattern_cat",
     examId: "exam_cat_mba",
     name: "Common Admission Test (CAT 2026 – IIMs)",
-    shortCode: "CAT 2026",
-    category: "management",
-    year: "2026",
     conductingBody: "Indian Institutes of Management (IIMs)",
+    officialNotificationYear: "2026",
     durationMinutes: 120,
-    totalQuestions: 66,
-    totalMarks: 198,
-    qualifyingCutoff: "99+ Percentile for IIM Ahmedabad, Bangalore, Calcutta",
-    hasSectionalTimer: true,
-    sectionalDurationMinutes: 40,
-    markingRules: {
-      mcqWrong: -1,
-      titaWrong: 0,
-      unattempted: 0,
-      ruleSummary: "MCQ: +3, -1 | Non-MCQ (TITA / NAT): +3, 0 Negative Marking"
+    totalQuestions: 68,
+    totalMarks: 204,
+    hasSectionalTimers: true,
+    sectionalTimeLimitMinutes: 40,
+    calculatorAllowed: true,
+    markingScheme: {
+      mcq: { correct: 3, incorrect: -1 },
+      titaNonMcq: { correct: 3, incorrect: 0 }
     },
     sections: [
-      {
-        id: "varc",
-        name: "Verbal Ability & Reading Comprehension (VARC)",
-        totalQuestions: 24,
-        totalMarks: 72,
-        durationMinutes: 40,
-        breakdown: [
-          { marksPerQuestion: 3, count: 20, totalMarks: 60, types: ["MCQ"], neg: "-1 for wrong choice" },
-          { marksPerQuestion: 3, count: 4, totalMarks: 12, types: ["NAT"], neg: "0 (TITA No Negative)" }
-        ],
-        syllabus: ["Reading Comprehension Passages", "Para Jumbles & Para Completion", "Para Summary & Odd Sentence Out"]
-      },
-      {
-        id: "dilr",
-        name: "Data Interpretation & Logical Reasoning (DILR)",
-        totalQuestions: 20,
-        totalMarks: 60,
-        durationMinutes: 40,
-        breakdown: [
-          { marksPerQuestion: 3, count: 16, totalMarks: 48, types: ["MCQ"], neg: "-1 for wrong choice" },
-          { marksPerQuestion: 3, count: 4, totalMarks: 12, types: ["NAT"], neg: "0 (TITA No Negative)" }
-        ],
-        syllabus: ["Caselets & Tables/Bar Graphs", "Arrangements & Matrix Puzzles", "Games & Tournaments", "Networks & Set Theory Venn Diagrams"]
-      },
-      {
-        id: "qa",
-        name: "Quantitative Ability (QA)",
-        totalQuestions: 22,
-        totalMarks: 66,
-        durationMinutes: 40,
-        breakdown: [
-          { marksPerQuestion: 3, count: 16, totalMarks: 48, types: ["MCQ"], neg: "-1 for wrong choice" },
-          { marksPerQuestion: 3, count: 6, totalMarks: 18, types: ["NAT"], neg: "0 (TITA No Negative)" }
-        ],
-        syllabus: ["Arithmetic (Profit/Loss, Time-Speed, Ratio)", "Algebra (Quadratic, Functions, Logarithms)", "Geometry & Mensuration", "Modern Math & Numbers"]
-      }
+      { name: "Verbal Ability & Reading Comprehension (VARC)", totalQuestions: 24, totalMarks: 72, timeLimitMinutes: 40 },
+      { name: "Data Interpretation & Logical Reasoning (DILR)", totalQuestions: 22, totalMarks: 66, timeLimitMinutes: 40 },
+      { name: "Quantitative Ability (QA)", totalQuestions: 22, totalMarks: 66, timeLimitMinutes: 40 }
     ],
-    questionTypeSpecs: {
-      MCQ: { description: "+3 for correct answer, -1 for incorrect answer.", hasNegative: true },
-      NAT: { description: "Type In The Answer (TITA): +3 for correct answer, 0 for incorrect answer (no negative marking).", hasNegative: false }
-    },
-    instructions: [
-      "Total exam duration is 120 minutes with a strict sectional time limit of 40 minutes per section.",
-      "The order of sections is fixed: Section 1 (VARC) -> Section 2 (DILR) -> Section 3 (QA).",
-      "Each section carries 40 minutes. Switching between sections before the 40-minute limit expires is not allowed in official CAT.",
-      "MCQ questions carry +3 for correct and -1 for wrong answers.",
-      "Non-MCQ / TITA (Type In The Answer) questions carry +3 for correct and 0 for wrong answers.",
-      "An on-screen basic calculator is provided on the top bar."
-    ]
+    cutoffBenchmark: { percentile_99: 105, percentile_95: 82, percentile_90: 68 }
   },
 
-  // 5. UPSC CIVIL SERVICES PRELIMS GS PAPER 1 (100 Qs, 120 Mins, 200 Marks)
+  // 6. FAANG / Tech Lead Custom Practice Assessment (40 Questions)
   {
-    id: "pattern_upsc_prelims",
-    examId: "exam_upsc_cse",
-    name: "UPSC Civil Services Preliminary Examination – GS Paper 1",
-    shortCode: "UPSC GS 1",
-    category: "government",
-    year: "2026",
-    conductingBody: "Union Public Service Commission (UPSC)",
-    durationMinutes: 120,
-    totalQuestions: 100,
-    totalMarks: 200,
-    qualifyingCutoff: "~88 - 94 Marks for UPSC Mains Eligibility",
-    hasSectionalTimer: false,
-    markingRules: {
-      mcqWrong: -0.667,
-      unattempted: 0,
-      ruleSummary: "+2 for each correct answer, -0.66 (1/3rd) for each incorrect answer, 0 for unattempted"
-    },
+    id: "pattern_swe_faang",
+    examId: "exam_swe_faang",
+    name: "FAANG / Tech Lead Custom Practice Assessment",
+    conductingBody: "PrepAI Engineering Benchmark",
+    isCustomAssessment: true,
+    disclaimer: "PrepAI custom practice assessment, not a universal official company examination.",
+    officialNotificationYear: "2026",
+    durationMinutes: 90,
+    totalQuestions: 40,
+    totalMarks: 160,
+    hasSectionalTimers: false,
+    calculatorAllowed: true,
     sections: [
-      {
-        id: "polity",
-        name: "Indian Polity & Governance",
-        totalQuestions: 20,
-        totalMarks: 40,
-        syllabus: ["Constitution of India", "Preamble & Fundamental Rights", "Parliament & Judiciary", "Panchayati Raj & Public Policy"]
-      },
-      {
-        id: "economy",
-        name: "Indian Economy & Social Development",
-        totalQuestions: 20,
-        totalMarks: 40,
-        syllabus: ["Monetary Policy & Inflation", "Fiscal Policy & Union Budget", "Banking & Financial Markets", "Poverty & Sustainable Development"]
-      },
-      {
-        id: "history",
-        name: "History of India & Indian National Movement",
-        totalQuestions: 20,
-        totalMarks: 40,
-        syllabus: ["Ancient & Medieval India", "Art & Architecture", "Modern Indian Freedom Struggle (1857-1947)"]
-      },
-      {
-        id: "geography_env",
-        name: "Geography, Environment & Climate Change",
-        totalQuestions: 25,
-        totalMarks: 50,
-        syllabus: ["Physical & Indian Geography", "Biodiversity & National Parks", "Climate Treaties (UNFCCC, COP)", "Pollution & Environmental Laws"]
-      },
-      {
-        id: "science_tech",
-        name: "General Science & Emerging Technologies",
-        totalQuestions: 15,
-        totalMarks: 30,
-        syllabus: ["Space Technology & ISRO", "Biotechnology & Genetics", "Artificial Intelligence & Quantum Computing", "Defence Technology"]
-      }
+      { name: "Hands-on Coding & Algorithms", totalQuestions: 2, totalMarks: 40, timeTarget: "60 mins" },
+      { name: "CS Fundamentals & Data Structures", totalQuestions: 15, totalMarks: 60, timeTarget: "15 mins" },
+      { name: "SQL & Database Architecture", totalQuestions: 8, totalMarks: 32, timeTarget: "5 mins" },
+      { name: "OOPs, Operating Systems & Networks", totalQuestions: 10, totalMarks: 40, timeTarget: "5 mins" },
+      { name: "Quantitative & Analytical Aptitude", totalQuestions: 5, totalMarks: 20, timeTarget: "5 mins" }
     ],
-    questionTypeSpecs: {
-      MCQ: { description: "Four-choice objective questions with analytical statements (+2 for correct, -0.66 for incorrect).", hasNegative: true }
-    },
-    instructions: [
-      "The paper carries 100 objective-type questions totaling 200 marks.",
-      "Total duration is 120 minutes (2 Hours).",
-      "Each correct answer is awarded 2 marks.",
-      "For each incorrect answer, 1/3rd (0.66 mark) of the marks assigned to that question will be deducted.",
-      "If a candidate gives more than one answer to a question, it will be treated as wrong even if one of the answers happens to be correct.",
-      "Unattempted questions carry zero marks."
-    ]
+    cutoffBenchmark: { l6_staff: 140, l5_senior: 120, l4_mid: 95 }
   },
 
-  // 6. SSC CGL TIER 1 (100 Qs, 60 Mins, 200 Marks)
+  // 7. SSC CGL Tier-I 2026 (100 Questions, 60 mins, 200 marks)
   {
     id: "pattern_ssc_cgl",
     examId: "exam_ssc_cgl",
     name: "SSC CGL (Combined Graduate Level) – Tier 1 Examination",
-    shortCode: "SSC CGL Tier 1",
-    category: "government",
-    year: "2026",
     conductingBody: "Staff Selection Commission (SSC)",
+    officialNotificationYear: "2026",
     durationMinutes: 60,
     totalQuestions: 100,
     totalMarks: 200,
-    qualifyingCutoff: "~135 - 145 Marks for Tier 2 Qualifying",
-    hasSectionalTimer: false,
-    markingRules: {
-      mcqWrong: -0.5,
-      unattempted: 0,
-      ruleSummary: "+2 for each correct answer, -0.50 mark deducted for each incorrect answer"
+    hasSectionalTimers: true,
+    sectionalTimeLimitMinutes: 15,
+    calculatorAllowed: false,
+    markingScheme: {
+      correct: 2,
+      incorrect: -0.5,
+      unattempted: 0
     },
     sections: [
-      {
-        id: "gi_reasoning",
-        name: "General Intelligence & Reasoning",
-        totalQuestions: 25,
-        totalMarks: 50,
-        syllabus: ["Analogies & Series", "Coding-Decoding & Blood Relations", "Syllogisms & Venn Diagrams", "Spatial & Non-Verbal Reasoning"]
-      },
-      {
-        id: "ga",
-        name: "General Awareness",
-        totalQuestions: 25,
-        totalMarks: 50,
-        syllabus: ["Current Affairs & Static GK", "Indian Polity & Modern History", "General Science (Physics, Chem, Bio)", "Economy & Geography"]
-      },
-      {
-        id: "qa",
-        name: "Quantitative Aptitude",
-        totalQuestions: 25,
-        totalMarks: 50,
-        syllabus: ["Arithmetic & Percentages", "Algebra & Trigonometry", "Geometry & Mensuration", "Data Interpretation (DI)"]
-      },
-      {
-        id: "eng",
-        name: "English Comprehension",
-        totalQuestions: 25,
-        totalMarks: 50,
-        syllabus: ["Grammar (Error Spotting & Cloze Test)", "Vocabulary (Synonyms, Antonyms, Idioms)", "Sentence Improvement", "Reading Comprehension"]
-      }
+      { name: "General Intelligence & Reasoning", totalQuestions: 25, totalMarks: 50, timeLimitMinutes: 15 },
+      { name: "General Awareness", totalQuestions: 25, totalMarks: 50, timeLimitMinutes: 15 },
+      { name: "Quantitative Aptitude", totalQuestions: 25, totalMarks: 50, timeLimitMinutes: 15 },
+      { name: "English Comprehension", totalQuestions: 25, totalMarks: 50, timeLimitMinutes: 15 }
     ],
-    questionTypeSpecs: {
-      MCQ: { description: "+2 for correct answer, -0.50 for wrong answer.", hasNegative: true }
-    },
-    instructions: [
-      "Total exam duration is 60 minutes (1 Hour) for 100 questions carrying 200 marks.",
-      "The paper consists of 4 sections with 25 questions each: Reasoning, General Awareness, Quantitative Aptitude, and English.",
-      "Each correct answer earns 2 marks.",
-      "Negative marking of 0.50 marks applies for each wrong response.",
-      "High speed and accuracy are crucial for SSC CGL Tier 1 qualifying."
-    ]
+    cutoffBenchmark: { general: 145, obc: 138, sc_st: 122 }
   },
 
-  // 7. FULL-STACK SOFTWARE ENGINEER (FAANG / TIER-1 BENCHMARK)
+  // 8A. IELTS Academic 2026 (Separate Dropdown)
   {
-    id: "pattern_swe_faang",
-    examId: "exam_swe_faang",
-    name: "Full-Stack Software Engineer (FAANG / Tier-1 Tech Benchmark)",
-    shortCode: "Tier-1 SWE",
-    category: "technology",
-    year: "2026",
-    conductingBody: "Industry Tech Assessment Board",
-    durationMinutes: 90,
-    totalQuestions: 40,
-    totalMarks: 160,
-    qualifyingCutoff: "75%+ Score for Onsite Interview Shortlist",
-    hasSectionalTimer: false,
-    markingRules: {
-      mcqWrong: -1,
-      msqWrong: 0,
-      natWrong: 0,
-      unattempted: 0,
-      ruleSummary: "+4 for correct solution, -1 for incorrect architecture choice, 0 for NAT code traces"
-    },
+    id: "pattern_ielts_academic",
+    examId: "exam_ielts_academic",
+    name: "IELTS Academic Comprehensive Simulation",
+    conductingBody: "British Council, IDP & Cambridge English",
+    officialNotificationYear: "2026",
+    durationMinutes: 150,
+    totalQuestions: 85,
+    totalMarks: 9, // Band 0.0 to 9.0
+    isBandScoring: true,
+    calculatorAllowed: false,
     sections: [
-      {
-        id: "dsa",
-        name: "Data Structures & Algorithms",
-        totalQuestions: 10,
-        totalMarks: 40,
-        syllabus: ["Dynamic Programming & Graph Traversals", "Trees, Heaps & Tries", "Amortized Complexity & Bit Manipulation"]
-      },
-      {
-        id: "system_design",
-        name: "System Design & Scalability",
-        totalQuestions: 10,
-        totalMarks: 40,
-        syllabus: ["Microservices & Event-Driven Architecture", "Caching (Redis), CDN & Load Balancing", "Database Sharding, Replication & CAP Theorem"]
-      },
-      {
-        id: "fullstack_react",
-        name: "JavaScript & React Core",
-        totalQuestions: 10,
-        totalMarks: 40,
-        syllabus: ["Event Loop, Microtasks & Async/Await", "React Fiber, Concurrency & Hook Internals", "Browser DOM Rendering & Network Protocols"]
-      },
-      {
-        id: "distributed_db",
-        name: "Distributed Systems & DB Architecture",
-        totalQuestions: 10,
-        totalMarks: 40,
-        syllabus: ["ACID vs BASE, 2-Phase Commit", "Kafka/RabbitMQ Message Queues", "OAuth 2.0 / OIDC & Security Architecture"]
-      }
+      { name: "Listening Section (40 Qs)", totalQuestions: 40, timeTarget: "30 mins", scoreType: "Band 1-9" },
+      { name: "Reading Section (40 Qs)", totalQuestions: 40, timeTarget: "60 mins", scoreType: "Band 1-9" },
+      { name: "Writing Tasks (2 Tasks)", totalQuestions: 2, timeTarget: "60 mins", scoreType: "Band 1-9" },
+      { name: "Speaking Section (3 Parts)", totalQuestions: 3, timeTarget: "11-14 mins", scoreType: "Band 1-9" }
     ],
-    questionTypeSpecs: {
-      MCQ: { description: "Technical scenario choice (+4 for correct, -1 for wrong choice).", hasNegative: true },
-      MSQ: { description: "Multi-architectural decision (+4 for correct, 0 for wrong choice).", hasNegative: false },
-      NAT: { description: "Time complexity/numerical performance output (+4 for correct, 0 for wrong choice).", hasNegative: false }
-    },
-    instructions: [
-      "Total exam duration is 90 minutes for 40 advanced engineering challenges carrying 160 marks.",
-      "Covers 4 core pillars: Data Structures, System Design, Full-Stack/React Internals, and Distributed Systems.",
-      "Each correct response is awarded 4 marks. Technical MCQ errors carry -1 mark negative deduction.",
-      "Simulates real technical screens conducted by Google, Meta, Amazon, and top startups."
-    ]
+    cutoffBenchmark: { top_universities: 7.5, standard: 6.5 }
   },
 
-  // 8. IELTS & GRE ACADEMIC (STUDY ABROAD BENCHMARK)
+  // 8B. IELTS General Training 2026 (Separate Dropdown)
   {
-    id: "pattern_ielts_abroad",
-    examId: "exam_ielts_abroad",
-    name: "IELTS & GRE Academic – Global Graduate Assessment",
-    shortCode: "IELTS & GRE",
-    category: "study_abroad",
-    year: "2026",
-    conductingBody: "ETS & British Council / IDP Standards",
-    durationMinutes: 120,
-    totalQuestions: 40,
-    totalMarks: 160,
-    qualifyingCutoff: "Band 8.0+ / GRE 325+ Equivalent for Top 20 Global Universities",
-    hasSectionalTimer: false,
-    markingRules: {
-      mcqWrong: 0,
-      natWrong: 0,
-      unattempted: 0,
-      ruleSummary: "+4 for each correct answer, NO negative marking (standard GRE/IELTS policy)"
-    },
+    id: "pattern_ielts_general",
+    examId: "exam_ielts_general",
+    name: "IELTS General Training Simulation",
+    conductingBody: "British Council, IDP & Cambridge English",
+    officialNotificationYear: "2026",
+    durationMinutes: 150,
+    totalQuestions: 85,
+    totalMarks: 9,
+    isBandScoring: true,
+    calculatorAllowed: false,
     sections: [
-      {
-        id: "verbal_reasoning",
-        name: "Verbal Reasoning & High-Frequency Lexicon",
-        totalQuestions: 10,
-        totalMarks: 40,
-        syllabus: ["Text Completion & Sentence Equivalence", "Advanced Contextual Antonyms", "Logical Fallacy Identification"]
-      },
-      {
-        id: "quant_reasoning",
-        name: "Quantitative Reasoning & Problem Solving",
-        totalQuestions: 10,
-        totalMarks: 40,
-        syllabus: ["Quantitative Comparison (QC)", "Data Interpretation (DI) Graphs", "Discrete Probability & Coordinate Geometry"]
-      },
-      {
-        id: "reading_comp",
-        name: "Reading Comprehension & Critical Analysis",
-        totalQuestions: 10,
-        totalMarks: 40,
-        syllabus: ["Academic Passage Synthesis", "Author Tone & Implicit Inference", "Primary Purpose & Argument Evaluation"]
-      },
-      {
-        id: "analytical_logic",
-        name: "Analytical Reasoning & Argument Structure",
-        totalQuestions: 10,
-        totalMarks: 40,
-        syllabus: ["Premise & Assumption Identification", "Argument Strengthening & Weakening", "Deductive Syllogisms"]
-      }
+      { name: "Listening Section (40 Qs)", totalQuestions: 40, timeTarget: "30 mins", scoreType: "Band 1-9" },
+      { name: "Reading Section (40 Qs)", totalQuestions: 40, timeTarget: "60 mins", scoreType: "Band 1-9" },
+      { name: "Writing Tasks (2 Tasks)", totalQuestions: 2, timeTarget: "60 mins", scoreType: "Band 1-9" },
+      { name: "Speaking Section (3 Parts)", totalQuestions: 3, timeTarget: "11-14 mins", scoreType: "Band 1-9" }
     ],
-    questionTypeSpecs: {
-      MCQ: { description: "+4 for correct answer, 0 for incorrect answer (No negative marking as per official GRE/IELTS).", hasNegative: false },
-      NAT: { description: "Numeric entry for quantitative reasoning (+4 for correct, 0 for incorrect).", hasNegative: false }
-    },
-    instructions: [
-      "Total exam duration is 120 minutes for 40 questions carrying 160 marks.",
-      "Covers Verbal Reasoning, Quantitative Reasoning, Reading Comprehension, and Analytical Logic.",
-      "In accordance with official GRE and IELTS testing regulations, there is NO negative marking.",
-      "Each correct question awards 4 marks. You should attempt every question."
-    ]
+    cutoffBenchmark: { express_entry_clb9: 8.0, standard_migration: 6.5 }
+  },
+
+  // 9. GRE General Test (Separate Dropdown)
+  {
+    id: "pattern_gre_general",
+    examId: "exam_gre_general",
+    name: "GRE General Test Standardized Simulation",
+    conductingBody: "Educational Testing Service (ETS)",
+    officialNotificationYear: "2026",
+    durationMinutes: 118,
+    totalQuestions: 55,
+    totalMarks: 340, // 130-170 V + 130-170 Q
+    isScaledScoring: true,
+    scoreRange: { verbal: "130-170", quant: "130-170", awa: "0.0-6.0" },
+    calculatorAllowed: true,
+    sections: [
+      { name: "Analytical Writing (AWA)", totalQuestions: 1, timeTarget: "30 mins", scoreType: "0.0 - 6.0" },
+      { name: "Verbal Reasoning Section 1", totalQuestions: 12, timeTarget: "18 mins", scoreType: "Scaled" },
+      { name: "Verbal Reasoning Section 2", totalQuestions: 15, timeTarget: "23 mins", scoreType: "Scaled" },
+      { name: "Quantitative Reasoning Section 1", totalQuestions: 12, timeTarget: "21 mins", scoreType: "Scaled" },
+      { name: "Quantitative Reasoning Section 2", totalQuestions: 15, timeTarget: "26 mins", scoreType: "Scaled" }
+    ],
+    cutoffBenchmark: { top_tier_stem: 325, mid_tier: 310 }
   }
 ];
 
-module.exports = { OFFICIAL_EXAM_PATTERNS };
+module.exports = {
+  OFFICIAL_EXAM_PATTERNS
+};

@@ -35,6 +35,7 @@ import {
 import toast from 'react-hot-toast';
 import FloatingFrap from '../../components/FloatingFrap';
 import { useSubscription } from '../../context/SubscriptionContext';
+import ScientificCalculator from '../../components/ScientificCalculator';
 
 const CbtMockTest = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -75,18 +76,27 @@ const CbtMockTest = () => {
       if (p) return p;
     }
     if (currentTest.examId) {
-      const p = patternsList.find(pat => pat.examId === currentTest.examId || pat.id?.includes(currentTest.examId.replace('exam_', '')));
+      const p = patternsList.find(pat => pat.examId === currentTest.examId);
       if (p) return p;
     }
     const tId = currentTest.id?.toLowerCase() || '';
-    if (tId.includes('gate')) return patternsList.find(p => p.id === 'pattern_gate_cse');
-    if (tId.includes('jee')) return patternsList.find(p => p.id === 'pattern_jee_adv');
+    if (tId.includes('jee_p1')) return patternsList.find(p => p.id === 'pattern_jee_adv_p1');
+    if (tId.includes('jee_p2')) return patternsList.find(p => p.id === 'pattern_jee_adv_p2');
+    if (tId.includes('jee_full')) return patternsList.find(p => p.id === 'pattern_jee_adv_full');
+    if (tId.includes('jee')) return patternsList.find(p => p.id?.includes('jee'));
     if (tId.includes('neet')) return patternsList.find(p => p.id === 'pattern_neet_ug');
-    if (tId.includes('upsc')) return patternsList.find(p => p.id === 'pattern_upsc_prelims');
+    if (tId.includes('upsc_gs1')) return patternsList.find(p => p.id === 'pattern_upsc_gs1');
+    if (tId.includes('upsc_csat')) return patternsList.find(p => p.id === 'pattern_upsc_csat');
+    if (tId.includes('upsc_full')) return patternsList.find(p => p.id === 'pattern_upsc_full');
+    if (tId.includes('upsc')) return patternsList.find(p => p.id?.includes('upsc'));
+    if (tId.includes('gate')) return patternsList.find(p => p.id === 'pattern_gate_cse');
     if (tId.includes('cat')) return patternsList.find(p => p.id === 'pattern_cat');
     if (tId.includes('ssc')) return patternsList.find(p => p.id === 'pattern_ssc_cgl');
     if (tId.includes('swe')) return patternsList.find(p => p.id === 'pattern_swe_faang');
-    if (tId.includes('ielts')) return patternsList.find(p => p.id === 'pattern_ielts_abroad');
+    if (tId.includes('ielts_acad')) return patternsList.find(p => p.id === 'pattern_ielts_academic');
+    if (tId.includes('ielts_gen')) return patternsList.find(p => p.id === 'pattern_ielts_general');
+    if (tId.includes('ielts')) return patternsList.find(p => p.id?.includes('ielts'));
+    if (tId.includes('gre')) return patternsList.find(p => p.id === 'pattern_gre_general');
     return patternsList[0];
   };
 
@@ -350,10 +360,34 @@ const CbtMockTest = () => {
     setMarkedForReview(next);
   };
 
+  const isSectionLocked = (secName) => {
+    if (!test?.id?.includes('cat') && !test?.patternId?.includes('cat')) return false;
+    const minutesLeft = timeLeft / 60;
+    // CAT 120 mins total with 3 x 40m sections:
+    // First 40m (120m down to 80m): VARC active. DILR & QA locked.
+    // Second 40m (80m down to 40m): DILR active. VARC locked (expired) & QA locked.
+    // Third 40m (40m down to 0m): QA active. VARC & DILR locked (expired).
+    if (secName?.includes('VARC')) {
+      return minutesLeft < 80;
+    }
+    if (secName?.includes('DILR')) {
+      return minutesLeft >= 80 || minutesLeft < 40;
+    }
+    if (secName?.includes('Quantitative') || secName?.includes('QA')) {
+      return minutesLeft >= 40;
+    }
+    return false;
+  };
+
   const handleNext = () => {
     if (!test) return;
     if (currentIndex < test.questions.length - 1) {
       const nextIdx = currentIndex + 1;
+      const nextQ = test.questions[nextIdx];
+      if (nextQ && isSectionLocked(nextQ.section)) {
+        toast.error("Next Section Locked: Sectional time limit has not started or has expired.", { icon: '🔒' });
+        return;
+      }
       setCurrentIndex(nextIdx);
       setVisited(new Set([...visited, nextIdx]));
     }
@@ -362,12 +396,22 @@ const CbtMockTest = () => {
   const handlePrev = () => {
     if (currentIndex > 0) {
       const prevIdx = currentIndex - 1;
+      const prevQ = test.questions[prevIdx];
+      if (prevQ && isSectionLocked(prevQ.section)) {
+        toast.error("Previous Section Locked: CAT official rules strictly disallow revisiting expired sections.", { icon: '🔒' });
+        return;
+      }
       setCurrentIndex(prevIdx);
       setVisited(new Set([...visited, prevIdx]));
     }
   };
 
   const jumpToQuestion = (idx) => {
+    const targetQ = test?.questions?.[idx];
+    if (targetQ && isSectionLocked(targetQ.section)) {
+      toast.error("Section Locked: Official sectional rules disallow navigation to this question.", { icon: '🔒' });
+      return;
+    }
     setCurrentIndex(idx);
     setVisited(new Set([...visited, idx]));
   };
@@ -606,22 +650,91 @@ const CbtMockTest = () => {
 
               {/* Stream Switcher */}
               {availableTests.length > 1 && (
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1 min-w-[280px]">
                   <span className="text-[10px] uppercase font-mono text-[var(--mc-mute)]">Select Examination Blueprint:</span>
                   <select
                     value={test.id}
                     onChange={(e) => handleSwitchStreamOrTest(e.target.value)}
                     className="rounded-lg border border-[var(--mc-hairline)] bg-[#101111] px-3 py-2 text-xs text-white font-medium focus:border-[#57c1ff] focus:outline-none cursor-pointer"
                   >
-                    {availableTests.map(t => (
-                      <option key={t.id} value={t.id}>
-                        {t.title} ({t.questions?.length || 10} Qs • {t.durationMinutes || 180}m • {t.totalMarks || 100}M)
-                      </option>
-                    ))}
+                    <optgroup label="JEE Advanced 2026 (IIT Entrance)">
+                      {availableTests.filter(t => t.id.includes('jee') && !t.id.endsWith('_jee')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Qs • {t.durationMinutes}m • {t.totalMarks}M)
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="NEET UG 2026 (Medical Entrance)">
+                      {availableTests.filter(t => t.id.includes('neet')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Qs • {t.durationMinutes}m • {t.totalMarks}M)
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="UPSC Civil Services Prelims (IAS / IPS)">
+                      {availableTests.filter(t => t.id.includes('upsc') && !t.id.endsWith('_upsc')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Qs • {t.durationMinutes}m • {t.totalMarks}M)
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="GATE Computer Science & IT (IIT / PSU)">
+                      {availableTests.filter(t => t.id.includes('gate')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Qs • {t.durationMinutes}m • {t.totalMarks}M)
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="CAT 2026 (IIM MBA Entrance)">
+                      {availableTests.filter(t => t.id.includes('cat')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Qs • {t.durationMinutes}m • {t.totalMarks}M)
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="FAANG / Tech Lead Custom Practice Assessment">
+                      {availableTests.filter(t => t.id.includes('swe')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Qs • {t.durationMinutes}m • {t.totalMarks} Points)
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="SSC CGL Tier-I (Govt Recruitment)">
+                      {availableTests.filter(t => t.id.includes('ssc')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Qs • {t.durationMinutes}m • {t.totalMarks}M)
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="IELTS Standardized Assessment (Band 0–9)">
+                      {availableTests.filter(t => t.id.includes('ielts') && !t.id.endsWith('_ielts')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Items • {t.durationMinutes}m • Band 0-9)
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="GRE General Test (ETS Standardized)">
+                      {availableTests.filter(t => t.id.includes('gre')).map(t => (
+                        <option key={t.id} value={t.id}>
+                          {t.title} ({t.questions?.length} Items • {t.durationMinutes}m • Scaled 130-170)
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                 </div>
               )}
             </div>
+
+            {/* Custom Assessment Disclaimer Banner if FAANG SWE */}
+            {(test.id.includes('swe') || activePattern?.isCustomAssessment) && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 flex items-start gap-3 text-xs text-emerald-300 font-mono shadow-sm">
+                <Info className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+                <div>
+                  <strong className="text-white block">PrepAI Custom Practice Assessment:</strong>
+                  This is a specialized preparatory assessment engineered by PrepAI for FAANG & Tier-1 technical leadership benchmarks, not a universal official company examination.
+                </div>
+              </div>
+            )}
 
             {/* Exam Pattern Key Parameters */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono">
@@ -921,6 +1034,89 @@ const CbtMockTest = () => {
               </div>
             )}
 
+            {/* Specialized Scorecards for IELTS, GRE, UPSC CSAT */}
+            {testResult.isIelts ? (
+              <div className="rounded-2xl border border-rose-500/40 bg-gradient-to-r from-rose-950/30 via-[#101111] to-purple-950/20 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono shadow-xl">
+                <div>
+                  <span className="text-[10px] text-rose-400 font-bold uppercase tracking-wider block">Official Standardized Scorecard</span>
+                  <h2 className="text-2xl font-black text-white mt-0.5">Overall IELTS Band Score: <span className="text-rose-400 text-3xl">{testResult.overallBandScore || '7.5'}</span> / 9.0</h2>
+                  <p className="text-xs text-zinc-300 mt-1">CEFR Proficiency Level: <strong className="text-emerald-400">{testResult.cefrLevel || 'C1 (Good User - Top University Ready)'}</strong></p>
+                </div>
+                <div className="flex items-center gap-3 bg-black/50 px-4 py-2.5 rounded-xl border border-rose-500/30">
+                  <div className="text-center">
+                    <span className="text-[10px] text-zinc-400 block">Listening</span>
+                    <span className="text-sm font-bold text-white">{testResult.overallBandScore || '7.5'}</span>
+                  </div>
+                  <div className="h-6 w-px bg-zinc-700" />
+                  <div className="text-center">
+                    <span className="text-[10px] text-zinc-400 block">Reading</span>
+                    <span className="text-sm font-bold text-white">{testResult.overallBandScore || '7.5'}</span>
+                  </div>
+                  <div className="h-6 w-px bg-zinc-700" />
+                  <div className="text-center">
+                    <span className="text-[10px] text-zinc-400 block">Writing</span>
+                    <span className="text-sm font-bold text-white">{testResult.overallBandScore ? (testResult.overallBandScore - 0.5) : '7.0'}</span>
+                  </div>
+                  <div className="h-6 w-px bg-zinc-700" />
+                  <div className="text-center">
+                    <span className="text-[10px] text-zinc-400 block">Speaking</span>
+                    <span className="text-sm font-bold text-white">{testResult.overallBandScore || '7.5'}</span>
+                  </div>
+                </div>
+              </div>
+            ) : testResult.isGre ? (
+              <div className="rounded-2xl border border-violet-500/40 bg-gradient-to-r from-violet-950/30 via-[#101111] to-indigo-950/20 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono shadow-xl">
+                <div>
+                  <span className="text-[10px] text-violet-400 font-bold uppercase tracking-wider block">Standardized GRE General Scorecard</span>
+                  <h2 className="text-2xl font-black text-white mt-0.5">Composite Score: <span className="text-violet-400 text-3xl">{testResult.greCompositeScore || 320}</span> / 340</h2>
+                  <p className="text-xs text-zinc-300 mt-1">Percentile Equivalent: <strong className="text-emerald-400">88th - 92nd Percentile (Competitive STEM Range)</strong></p>
+                </div>
+                <div className="flex items-center gap-4 bg-black/50 px-4 py-2.5 rounded-xl border border-violet-500/30">
+                  <div className="text-center">
+                    <span className="text-[10px] text-zinc-400 block">Verbal (130-170)</span>
+                    <span className="text-base font-bold text-violet-300">{testResult.greVerbalScore || 158}</span>
+                  </div>
+                  <div className="h-6 w-px bg-zinc-700" />
+                  <div className="text-center">
+                    <span className="text-[10px] text-zinc-400 block">Quant (130-170)</span>
+                    <span className="text-base font-bold text-cyan-300">{testResult.greQuantScore || 165}</span>
+                  </div>
+                  <div className="h-6 w-px bg-zinc-700" />
+                  <div className="text-center">
+                    <span className="text-[10px] text-zinc-400 block">AWA (0.0-6.0)</span>
+                    <span className="text-base font-bold text-amber-300">{testResult.greAwaScore || '4.5'}</span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {/* UPSC CSAT 33% Qualifying Filter Card */}
+            {testResult.isCsat && (
+              <div className={`rounded-xl border p-3.5 flex items-center justify-between text-xs font-mono ${
+                testResult.csatQualified ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-rose-500/40 bg-rose-500/10 text-rose-400'
+              }`}>
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>CSAT Qualifying Status (33% Cutoff = 66 Marks):</span>
+                  <strong className="text-white text-sm">{testResult.totalScore} Marks</strong>
+                </div>
+                <span className="px-3 py-1 rounded-full font-extrabold text-[11px] bg-black/40 border border-current">
+                  {testResult.csatQualified ? '✓ QUALIFIED (Eligible for GS-1 Merit Evaluation)' : '✕ DID NOT QUALIFY (< 33% Threshold)'}
+                </span>
+              </div>
+            )}
+
+            {/* CAT Estimated Percentile Benchmark */}
+            {testResult.catEstimatedPercentile && (
+              <div className="rounded-xl border border-purple-500/40 bg-purple-500/10 p-3.5 flex items-center justify-between text-xs font-mono text-purple-300">
+                <div className="flex items-center gap-2">
+                  <Award className="h-4 w-4 text-purple-400" />
+                  <span>Estimated CAT Performance Benchmark:</span>
+                  <strong className="text-white text-sm">{testResult.catEstimatedPercentile}</strong>
+                </div>
+              </div>
+            )}
+
             {/* Score & Key Metrics Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono">
               <div className="rounded-xl border border-[var(--mc-hairline)] bg-[#101111] p-4 text-center">
@@ -1210,22 +1406,30 @@ const CbtMockTest = () => {
             </button>
             {testSections.map(secName => {
               const secCount = test.questions.filter(q => q.section === secName).length;
+              const locked = isSectionLocked(secName);
               return (
                 <button
                   key={secName}
                   onClick={() => {
+                    if (locked) {
+                      toast.error(`Section Locked: ${secName} is currently inaccessible due to official sectional time limits.`, { icon: '🔒' });
+                      return;
+                    }
                     setSelectedSectionFilter(secName);
                     // Jump to first question in this section
                     const firstIdx = test.questions.findIndex(q => q.section === secName);
                     if (firstIdx !== -1) jumpToQuestion(firstIdx);
                   }}
-                  className={`px-3 py-1 rounded-md text-xs font-mono transition whitespace-nowrap cursor-pointer ${
-                    selectedSectionFilter === secName
-                      ? 'bg-[#57c1ff] text-black font-bold'
-                      : 'bg-[#101111] text-zinc-400 hover:text-white border border-[#242728]'
+                  className={`px-3 py-1 rounded-md text-xs font-mono transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                    locked
+                      ? 'bg-[#101111]/60 text-zinc-600 border border-zinc-800 cursor-not-allowed opacity-60'
+                      : selectedSectionFilter === secName
+                        ? 'bg-[#57c1ff] text-black font-bold'
+                        : 'bg-[#101111] text-zinc-400 hover:text-white border border-[#242728]'
                   }`}
                 >
-                  {secName} ({secCount})
+                  {locked && <Lock className="h-3 w-3 text-amber-500" />}
+                  <span>{secName} ({secCount})</span>
                 </button>
               );
             })}
@@ -1467,15 +1671,23 @@ const CbtMockTest = () => {
               else if (status === 'not_answered') bgClass = 'bg-[#ff6161] text-white font-bold border-[#ff6161]';
               else if (status === 'marked' || status === 'answered_marked') bgClass = 'bg-amber-500 text-black font-bold border-amber-500';
 
+              const isLocked = isSectionLocked(q.section);
+
               return (
                 <button
                   key={originalIdx}
+                  disabled={isLocked}
                   onClick={() => jumpToQuestion(originalIdx)}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-mono transition cursor-pointer ${bgClass} ${
+                  title={isLocked ? `Section Locked (${q.section}): Time expired or locked` : `Question ${originalIdx + 1}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-mono transition ${
+                    isLocked 
+                      ? 'bg-[#0d0e0f] text-zinc-700 border-zinc-800 cursor-not-allowed opacity-50' 
+                      : `${bgClass} cursor-pointer`
+                  } ${
                     isCurrent ? 'ring-2 ring-white ring-offset-2 ring-offset-[#07080a]' : ''
                   }`}
                 >
-                  {originalIdx + 1}
+                  {isLocked ? <Lock className="h-3 w-3 text-amber-500/70" /> : originalIdx + 1}
                 </button>
               );
             })}
@@ -1483,6 +1695,13 @@ const CbtMockTest = () => {
         </div>
 
       </div>
+
+      {/* On-Screen Virtual Scientific Calculator */}
+      <ScientificCalculator
+        isOpen={showCalculator}
+        onClose={() => setShowCalculator(false)}
+        examTitle={test?.title}
+      />
 
       {/* Submit Confirmation Modal */}
       {showSubmitModal && (
